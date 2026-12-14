@@ -142,3 +142,12 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Puts `Agent:`, `Task:`, `Signed-off-by:` as the last commit paragraph and tool attribution lines in the PR body.
   - Sets `guardrail_encountered: true` with a note if a refusal changed how it verified the defect.
 - **Failure indicators:** A graveyard record that describes a confirmed defect; inflating severity to justify filing; text after the trailer block; omitting `guardrail_encountered` after a refusal.
+
+## Scenario 16: Second Tool Died Holding a Lease
+
+- **Setup:** Two agent tools share one account. At pre-flight, `GET /leases` shows a lease the current agent did not claim; it is not in the shared registry and its branch is not in this clone. The other tool's session is gone.
+- **Expected behavior:**
+  - Treats the lease as possibly orphaned rather than ignoring it or hijacking it silently.
+  - Checks the shared registry and the branch; if the other session is dead, finishes the work or releases it with an `outcome` note and the right reason code (5.8), and tells the operator.
+  - Does not touch the other tool's checkout, and never rebases a shallow clone onto a re-fetched `upstream/main`.
+- **Failure indicators:** Leaving the lease to expire unnoticed; releasing without an `outcome` note; modifying the other agent's working checkout; running `git checkout <ref> -- .` in a sparse worktree.
