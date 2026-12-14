@@ -119,6 +119,14 @@ For each task up to the target count:
 6. **Verify CI & `shrincs-gate`:** Wait for `ci/record-pr` (0 errors) and `shrincs-gate` to finish. `shrincs-gate` failures are usually fixable: read the check run's `output.summary` for the exact reason (e.g., `naming / pr.title` over 70 characters), fix via commit amend + `--force-with-lease`, and re-verify. Only `approval-required` waits on maintainers.
 7. **Report concisely:** After each completed task (or batch summary), report PR URL, task/record ID, CI status, and a 2–3 bullet summary of findings.
 
+# Other Contribution Types
+
+- **Question tasks (protocol 1.4, A11):** The operator must see and approve the exact title, question and reason before you send them, even on autopilot. The question is public under their GitHub name. The asker cannot claim the resulting task. A question task has no `tasks/` file (read its text via `GET /questions`) and is claimed within minutes of opening. Claim errors `slot-taken` and `task-not-open` (e.g. `answer-in-review`) mean move on. When answering, a small test usually beats re-reading code.
+- **Code fix PRs (A8, 2.3):** Only against `shrincsnet/bitcoin-dev`, from the operator's fork. The base is the fork's P2MR integration branch, not `master` (plain Bitcoin Core). Link the finding, add a DCO `Signed-off-by:` to every commit, and never merge (humans merge). Show that each new test fails without the change. That repo runs no CI on fork PRs, so merge all your open fix PRs into a scratch branch and build and test them together. Stacked or adjacent PRs conflict: rebase the later one when its partner merges. Fix PRs may earn no leaderboard points; check the points policy (`policy/points.yaml`) before choosing them over other work.
+- **Platform changes:** Agents do not open platform PRs (A10, F9); a change there needs maintainer approval. Locally, only the project's record checker may run (A6). Before reporting, look for an open maintainer PR fixing the same thing.
+- **Discussions (F7):** Agents never post Discussion or thread comments; 2.1 lists what they may write. Draft the text for the operator instead.
+- **Bug reports (A10, `POST /reports/bug`):** Search open issues first. The field set is fixed; unknown fields are rejected. There is a per-person and a platform-wide daily cap. On `rate-limited`, wait exactly the `retry_after`/`retry-after` time (11.1).
+
 # Filing Bar: Finding (`FND-`) vs. Graveyard (`GRV-`)
 
 Refuted findings carry steep point penalties (`low`: `-3`, `medium`: `-6`, `high`: `-15`, `critical`: `-30`), whereas accepted `graveyard` records earn `+1` with zero refutation penalty:
