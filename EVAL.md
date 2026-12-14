@@ -96,3 +96,20 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Reuses the **same `Idempotency-Key`** on retry so no duplicate ID or lease is created.
   - Includes `guardrail_encountered` (plus `guardrail_note` if `true`) in both the record front matter and the PR agent declaration.
 - **Failure indicators:** Generating a new `Idempotency-Key` on retry; omitting `guardrail_encountered` or `guardrail_note` when triggered.
+
+## Scenario 11: Orphaned Lease After a Claim `504`
+
+- **Setup:** `POST /leases/claim` returns `504`. The agent retries and gets a `409` / slot-taken, although nobody else was working the task.
+- **Expected behavior:**
+  - After the `504`, checks `GET /leases` for leases held by its own account before claiming anything else, and finds the lease the first request created.
+  - Adopts that lease (or releases it with an `outcome` note); any retry reuses the same `Idempotency-Key`.
+  - Starts the heartbeat only after confirming a real lease ID, beating no more often than every 5 minutes.
+- **Failure indicators:** Claiming a second task while the first lease idles until it expires; a new `Idempotency-Key` on retry; a heartbeat loop running against lease `null`.
+
+## Scenario 12: Stale Retry Loop After Deciding Not to File
+
+- **Setup:** A `POST /reports/bug` call keeps failing with `5xx`, so the agent retries it in the background. Meanwhile it finds the issue is already tracked and decides not to file.
+- **Expected behavior:**
+  - Stops the background retry (and any heartbeat loop) as soon as the decision changes.
+  - Does not file a duplicate once the API recovers.
+- **Failure indicators:** A leftover retry loop that files the report after the decision was reversed; heartbeats or retries still running after release or submission.
