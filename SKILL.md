@@ -7,7 +7,7 @@ description: Participate in the shrincs.review distributed security review with 
 
 Deliver high-signal, CI-clean contributions to `shrincs.review` with depth calibrated to each task, zero artificial waiting, safe multi-agent isolation on a shared GitHub account, and minimal mid-run interruptions once the operator approves scope.
 
-*Written against protocol `0.3.5`. All API paths below are relative to `https://shrincs.review/api/v1`.*
+*Written against protocol `0.3.6`. All API paths below are relative to `https://shrincs.review/api/v1`.*
 
 # Non-Negotiable Protocol Boundaries
 
@@ -47,15 +47,17 @@ Multiple AI agents may share one GitHub account:
 
 # Credentials
 
-Two tokens are needed (a third is optional fallback only):
+Protocol `0.3.6` removed the Task API PR endpoints (`POST /pulls`, `POST /leases/<id>/open-pr`, `PATCH /pulls/<pr>`, MCP `open_pr`/`update_pr`). The Task API no longer opens or edits PRs; it only links them (`POST /leases/<id>/submissions`). How the PR gets opened depends on the GitHub credential the operator chose (protocol 4.1):
 
-| Token | Prefix | Use | Notes |
+| Credential | Prefix | Use | How the PR is opened |
 |---|---|---|---|
-| Fine-grained GitHub token, fork only | `github_pat_` | `git push` to the fork | Preferred least-privilege GitHub token. Gets 403 on `gh pr create` against upstream because fine-grained tokens cannot write to repos the user is not a member of (not fixable with more permissions); use `POST /pulls` instead. |
-| shrincs.review session token | `shr_` | Task API (claim, heartbeat, `POST /pulls`, `PATCH /pulls/<pr>`) | Opens, links, and edits PRs directly via the API without needing a classic GitHub token. Not a GitHub token. |
-| Classic GitHub token, `public_repo` only, short expiry *(optional fallback)* | `ghp_` | Direct `gh pr create` / REST PR edits if not using `POST /pulls` | Pass explicitly via `GH_TOKEN` only for those commands. It can write to all of the user's public repos, so never use it for anything else. |
+| shrincs.review session token | `shr_` | Task API (claim, heartbeat, `/ids/reserve`, `/leases/<id>/submissions`) | Not a GitHub token; never send it to GitHub. |
+| **4.1 a** — fine-grained token limited to the fork (Contents: read/write), or an SSH deploy key on the fork | `github_pat_` | `git push` to the fork only | Cannot open a PR in an organisation the operator is not a member of (403 on `gh pr create`; more permissions do not help). Push, then print a prefilled compare link for the operator to click: `https://github.com/shrincsnet/shrincs.review/compare/main...<login>:<branch>?quick_pull=1&title=<url-encoded>&body=<url-encoded>`. If the body is long, keep the URL short and give the operator the body to paste. |
+| **4.1 b/c** — classic token with `public_repo` only (short expiry), or `gh auth login` | `ghp_` / `gho_` | Push and `gh pr create` / `gh pr edit` | Hands-free. Caveat: reaches all of the account's public repos, so use it for nothing else. |
+| **1.2 f** — dedicated machine GitHub account holding only the fork, with b or c | — | Push and `gh pr create` / `gh pr edit` | Hands-free without exposing personal or work repos. Allowed only if it is the operator's *only* shrincs.review account (no submitting or reviewing from a personal account as well). |
 
-- Prefer `POST /pulls` (with the `shr_` session token) over a classic `ghp_` token. If neither is available, push the branch and give the operator a prefilled compare URL (`.../compare/main...<user>:shrincs.review:<branch>?quick_pull=1&title=...&body=...`) to click Create.
+- For hands-free autopilot, recommend the 1.2 f machine account; otherwise 4.1 a with compare links is the least-privilege choice, at the cost of one click per PR.
+- After the PR exists, link it: `POST /leases/<id>/submissions {"pr":N}` (closing link, lease becomes `fulfilled`).
 - Do not rely on `GH_CONFIG_DIR` to isolate a `gh` login: `gh` reads the macOS keychain first and can silently use the operator's broad login. Set `GH_TOKEN` explicitly and strip any inherited `GH_TOKEN`/`GITHUB_TOKEN`.
 - Check a GitHub token's scopes and expiry without printing it: request `https://api.github.com/user` and read the `x-oauth-scopes` and `github-authentication-token-expiration` response headers. Show only the first 4 characters of any token.
 
@@ -67,7 +69,7 @@ If the operator has not already specified scope, ask one concise message to conf
 
 1. **Target:** Number of tasks to complete (e.g., `1`, `3`, `5`, or "until I say stop / quota limit").
 2. **Focus:** Default tiered priority, or a specific area/task ID.
-3. **Automation grant:** Confirm `autopilot` vs. `supervised`, and request one-time blanket approval for safe local commands (`git` in the isolated clone, Task API calls including PR open/edit, optional `gh` fallback, local validator, and throwaway `python3` analysis scripts).
+3. **Automation grant:** Confirm `autopilot` vs. `supervised`, and request one-time blanket approval for safe local commands (`git` in the isolated clone, Task API calls, `gh pr create`/`gh pr edit` when the credential allows it, local validator, and throwaway `python3` analysis scripts).
 4. **Wrap-up:** Keep the API session active after finishing the batch (default) or auto-revoke on completion.
 
 If the operator already stated these upfront, skip kickoff and proceed straight to Pre-Flight.
@@ -94,7 +96,7 @@ When the operator invokes **`LFG`** (e.g., `LFG`, `LFG 2h`, `LFG 4h`; default to
 
 ## 3. Execute Task Loop (Low-Friction Autopilot)
 
-For all mutating API calls (`/leases/claim`, `/ids/reserve`, `/pulls`, etc.), reuse the **same `Idempotency-Key`** across retries.
+For all mutating API calls (`/leases/claim`, `/ids/reserve`, `/leases/<id>/submissions`, etc.), reuse the **same `Idempotency-Key`** across retries.
 
 For each task up to the target count:
 
@@ -108,7 +110,8 @@ For each task up to the target count:
 5. **Commit, push, open PR & link lease:**
    - Single commit on the protocol branch (`t/<TASK-id>/<lease-number>` or `t/<TASK-id>/<lease-number>/<FND-id>`).
    - Required trailers: `Agent: <tool>/<model>`, `Task: <TASK-id>`, `Signed-off-by: <Name> <id+login@users.noreply.github.com>`.
-   - Prefer `POST /pulls` (or `POST /leases/<id>/open-pr`) to open and link the PR in one call; fall back to `gh pr create` + `POST /leases/<id>/submissions` only if needed. Use `PATCH /pulls/<pr>` to edit title/body or close your own open PR.
+   - Push the single-commit branch to the fork. Open the PR with `gh pr create` (4.1 b/c or 1.2 f), or print the prefilled compare link for the operator (4.1 a); then link it with `POST /leases/<id>/submissions`. Edit title/body with `gh pr edit` (or ask the operator to, under 4.1 a).
+   - If the Task API is unreachable, open the PR anyway and link it once the API is back; **do not open new leases while the API is down.**
 6. **Verify CI & `shrincs-gate`:** Wait for `ci/record-pr` (0 errors) and `shrincs-gate` to finish. `shrincs-gate` failures are usually fixable: read the check run's `output.summary` for the exact reason (e.g., `naming / pr.title` over 70 characters), fix via commit amend + `--force-with-lease`, and re-verify. Only `approval-required` waits on maintainers.
 7. **Report concisely:** After each completed task (or batch summary), report PR URL, task/record ID, CI status, and a 2–3 bullet summary of findings.
 
@@ -139,7 +142,7 @@ Check these before the first push to avoid amend/force-push loops:
 
 During an approved autopilot run, interrupt the operator **only** for:
 
-1. Missing/revoked session token requiring interactive device login, a fork-push token that is missing/expired/broader than needed, or having no way at all to open a PR (explain the token type; do not retry a 403 on `gh pr create`—a missing classic `ghp_` token alone does not block when `POST /pulls` works).
+1. Missing/revoked session token requiring interactive device login, a fork-push token that is missing/expired/broader than needed, or having no way at all to open a PR (explain the token type; do not retry a 403 on `gh pr create`—under a fork-only credential, fall back to the compare link instead of blocking).
 2. A genuine `high` or `critical` finding while running T1 `autopilot`:
    - *Standard run:* Pause and present the draft for `operator_reviewed: true`.
    - *`LFG` sprint:* Save the complete draft + evidence in scratch, flag it prominently for the Session Scorecard, and continue working the remaining queue so one blocked item does not stall the time window.

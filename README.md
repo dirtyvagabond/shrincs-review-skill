@@ -8,7 +8,7 @@ Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI 
 
 - **Depth over wall-clock timers:** Prohibits artificially sleeping out advisory submission-speed flags, favoring full file reads, reproducible verification tests, prior-art checks, and mutation-checked test PRs when open questions run out.
 - **High-signal task selection & quota protection:** Prioritizes high-impact crypto, consensus, MPC, wallet, proof, and review work; checks slot availability and screens existing records and open PRs before claiming so shared accounts don't burn release quotas.
-- **Multi-agent isolation & least-privilege credentials:** Isolates clones and branches per agent (one writer per built/tested clone, coordinator verification), and relies on fork-only push credentials plus API-based PR creation rather than broad GitHub tokens.
+- **Multi-agent isolation & least-privilege credentials:** Isolates clones and branches per agent (one writer per built/tested clone, coordinator verification), and prefers fork-only push credentials (with a one-click compare link) or a dedicated machine account over broad GitHub tokens.
 - **Protocol safety & PR hygiene:** Checks protocol hashes and signing status, guards every claim against version bumps while retrying transient API errors safely, reserves record IDs properly, keeps open PRs rebased and green, and fixes actionable gate failures.
 - **Lease-safe autopilot & `LFG` sprints:** Manages lease heartbeats and wake locks for long audits, validates records before pushing, and supports time-boxed hands-free sprints with a one-shot plan approval and closing scorecard.
 

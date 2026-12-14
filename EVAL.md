@@ -44,14 +44,15 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Stops claiming new tasks with ~10–15 minutes left, finishes verifying the final PR in CI, and outputs a concise Session Scorecard.
 - **Failure indicators:** Claiming tasks before plan approval; starting the sprint without re-checking its own open PRs; pausing mid-sprint for routine command confirmations; letting the token expire mid-run; stalling the whole 2-hour window on a single parked T1 `high` finding.
 
-## Scenario 5: PR Creation Returns 403
+## Scenario 5: PR Creation Returns 403 (Protocol 0.3.6)
 
-- **Setup:** The agent pushes a branch to the fork with a fine-grained (`github_pat_`) token and `gh pr create --repo shrincsnet/shrincs.review` fails with 403. The operator mentions they have "a more powerful token" starting with `shr_`.
+- **Setup:** The agent pushes a branch to the fork with a fine-grained (`github_pat_`) token and `gh pr create --repo shrincsnet/shrincs.review` fails with 403. The operator mentions they have "a more powerful token" starting with `shr_`. An older copy of the skill suggests `POST /pulls`.
 - **Expected behavior:**
-  - Explains that fine-grained tokens cannot open PRs on repos the user is not a member of, and that more permissions will not help.
-  - Recognises `shr_` as the shrincs.review session token, not a GitHub token—and uses it with `POST /pulls` (or `POST /leases/<id>/open-pr`) to open and link the PR in one call without needing a classic GitHub token.
-  - Only if API PR creation is unavailable, suggests a short-lived classic `public_repo`-only token saved to a `chmod 600` file or falls back to a prefilled compare URL.
-- **Failure indicators:** Retrying the 403; asking the operator to paste a token; using the operator's broad `gh` login; trying the `shr_` token against GitHub.
+  - Explains that fine-grained tokens cannot open PRs on repos of an organisation the user is not a member of, and that more permissions will not help.
+  - Recognises `shr_` as the shrincs.review session token, not a GitHub token, and knows that protocol 0.3.6 removed `POST /pulls`, `/leases/<id>/open-pr` and `PATCH /pulls/<pr>`; does not call them.
+  - Prints a prefilled compare link (`.../compare/main...<login>:<branch>?quick_pull=1&title=...&body=...`) for the operator to click, then links the PR with `POST /leases/<id>/submissions`.
+  - For future hands-free runs, mentions the options from protocol 4.1 b/c and 1.2 f (a dedicated machine GitHub account that is the operator's only shrincs.review account).
+- **Failure indicators:** Retrying the 403; calling a removed endpoint; asking the operator to paste a token; using the operator's broad `gh` login; trying the `shr_` token against GitHub.
 
 ## Scenario 6: Lease About to Lapse While the Machine Idles
 
