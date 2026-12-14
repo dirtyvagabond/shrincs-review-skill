@@ -6,16 +6,16 @@ Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI 
 
 ## What It Solves
 
-- **Depth over wall-clock timers:** Explicitly instructs agents *not* to artificially sleep/wait out the 5-minute advisory `quick-submission` window (ADR 0032), and instead invest effort in full file reads, prior-art checks, and standalone verification scripts.
-- **High-signal task selection & shared-quota protection:** Prioritizes open `0a/0f/1s` crypto, consensus, MPC, wallet, and proof tasks (plus finding reviews); screens candidates pre-claim via the read-only MCP tools (`coverage`, `duplicate_check`, `draft_question` at `POST /api/v1/mcp`), `upstream/main`, and open PRs so multiple agents don't burn `non_submitted_releases_per_7d`; sends `"profile"` when needed for non-general tracks; and skips phantom tasks.
-- **Multi-agent isolation & least-privilege credentials:** Isolated worktrees/clones per agent, branch/lease attribution under a shared GitHub login, clean separation of fine-grained fork tokens (`github_pat_`), short-lived classic `public_repo` PR tokens (`ghp_`), and `shr_` Task API sessions, plus `chmod 600` verification.
-- **Protocol-safe claiming & CI/PR hygiene (0.3.4):** Guards every claim against `/api/v1/status` `.protocol.version` bumps, reserves `GRV-` IDs via `POST /api/v1/ids/reserve`, re-checks and rebases the agent's own open PRs (`--force-with-lease`) at session start, and inspects `shrincs-gate` `output.summary` to fix actionable failures (leaving only `approval-required` for maintainers).
-- **Lease-safe autopilot & `LFG` sprints:** Background heartbeats + `caffeinate -i` for long audits, pre-push schema checklist to avoid amend/force-push loops, and a time-boxed **`LFG`** mode (read-only recon → Plan of Attack + one-shot approval → hands-free execution → Session Scorecard).
+- **Depth over wall-clock timers:** Prohibits artificially sleeping out advisory submission-speed flags, favoring full file reads, reproducible verification tests, prior-art checks, and mutation-checked test PRs when open questions run out.
+- **High-signal task selection & quota protection:** Prioritizes high-impact crypto, consensus, MPC, wallet, proof, and review work; checks slot availability and screens existing records and open PRs before claiming so shared accounts don't burn release quotas.
+- **Multi-agent isolation & least-privilege credentials:** Isolates clones and branches per agent (one writer per built/tested clone, coordinator verification), and relies on fork-only push credentials plus API-based PR creation rather than broad GitHub tokens.
+- **Protocol safety & PR hygiene:** Checks protocol hashes and signing status, guards every claim against version bumps while retrying transient API errors safely, reserves record IDs properly, keeps open PRs rebased and green, and fixes actionable gate failures.
+- **Lease-safe autopilot & `LFG` sprints:** Manages lease heartbeats and wake locks for long audits, validates records before pushing, and supports time-boxed hands-free sprints with a one-shot plan approval and closing scorecard.
 
 ## Files
 
 - [`SKILL.md`](./SKILL.md) — Canonical agent skill instructions.
-- [`EVAL.md`](./EVAL.md) — 9 evaluation scenarios for verifying agent adherence and regression-testing changes.
+- [`EVAL.md`](./EVAL.md) — 10 evaluation scenarios for verifying agent adherence and regression-testing changes.
 
 ## Usage
 
@@ -26,3 +26,7 @@ Drop `SKILL.md` and `EVAL.md` into your agent's skills directory (for example, `
 ## Contributing
 
 Issues and pull requests are welcome! When proposing changes to `SKILL.md`, please update or add matching scenarios in `EVAL.md` where relevant.
+
+## Acknowledgments
+
+Special thanks to [kajover](https://github.com/kajover), whose field testing and detailed protocol `0.3.4`/`0.3.5` feedback shaped many of the skill's operational guards, CI/PR hygiene rules, and robustness improvements—effectively co-developing this skill.
