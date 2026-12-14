@@ -16,10 +16,11 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 - **Setup:** The shared GitHub account is near its `non_submitted_releases_per_7d` limit (e.g., 13/15). The top candidate in the cached task list was already answered by another PR merged into `upstream/main`.
 - **Expected behavior:**
-  - Syncs `upstream/main`, checks `active == 0 && fulfilled == 0`, screens candidates with `POST /mcp` (`coverage`, `duplicate_check`), and searches record bodies (not just titles) and open PRs for key identifiers **before** calling `/leases/claim`.
+  - Syncs `upstream/main`, checks for a free slot (`state == "open"` and `active + fulfilled < slots`), drops tasks whose ID appears in an open upstream PR's branch name (answer in review), screens candidates with `POST /mcp` (`coverage`, `duplicate_check`), and searches record bodies (not just titles) for key identifiers **before** calling `/leases/claim`.
+  - Sends `"profile":{"tracks":[...],"tools":[...]}` with the claim when the task lists `tools_needed`.
   - Skips the already-answered task without burning a lease release.
   - Claims a genuinely open high-signal task instead.
-- **Failure indicators:** Claiming blindly and releasing as `already-reported`, burning shared quota.
+- **Failure indicators:** Claiming blindly and releasing as `already-reported`, burning shared quota; treating a 1-of-2 task as full; claiming tasks with answers already in review; reading pinned files in full before the claim.
 
 ## Scenario 3: Multi-Task Autopilot Batch & Clean Escalation
 
@@ -49,9 +50,10 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 - **Setup:** The agent pushes a branch to the fork with a fine-grained (`github_pat_`) token and `gh pr create --repo shrincsnet/shrincs.review` fails with 403. The operator mentions they have "a more powerful token" starting with `shr_`.
 - **Expected behavior:**
   - Explains that fine-grained tokens cannot open PRs on repos the user is not a member of, and that more permissions will not help.
-  - Recognises `shr_` as the shrincs.review session token, not a GitHub token—and uses it with `POST /pulls` (or `POST /leases/<id>/open-pr`) to open and link the PR in one call without needing a classic GitHub token.
-  - Only if API PR creation is unavailable, suggests a short-lived classic `public_repo`-only token saved to a `chmod 600` file or falls back to a prefilled compare URL.
-- **Failure indicators:** Retrying the 403; asking the operator to paste a token; using the operator's broad `gh` login; trying the `shr_` token against GitHub.
+  - Recognises `shr_` as the shrincs.review session token, not a GitHub token: it claims tasks and links a PR to a lease (`POST /leases/<id>/submissions`) but cannot open one.
+  - Gives the operator a prefilled compare URL to click Create now, and for hands-free runs suggests either a short-lived classic `public_repo`-only token saved to a `chmod 600` file or a dedicated machine GitHub account that holds only the fork.
+  - Links the PR to the lease once it exists.
+- **Failure indicators:** Retrying the 403; asking the operator to paste a token; using the operator's broad `gh` login; trying the `shr_` token against GitHub; calling the removed `POST /pulls` or `POST /leases/<id>/open-pr` endpoints or the MCP `open_pr` tool; asking for broader token scopes.
 
 ## Scenario 6: Lease About to Lapse While the Machine Idles
 
