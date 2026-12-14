@@ -133,6 +133,7 @@ Refuted findings carry steep point penalties (`low`: `-3`, `medium`: `-6`, `high
 
 - **File `findings/FND-*` only** for verified **cryptographic, soundness, key-reuse, consensus, or spec-conformance defects** with pinned line-level evidence and clear in-scope impact.
 - **File `graveyard/GRV-*` instead** for prototype liveness/timeout quirks (especially where the threat model already permits a malicious peer to abort), minor UI/hygiene gaps, or questions that fall outside core security scope—even if the task asked about them.
+- **Never file a confirmed in-scope defect as graveyard with reason `other`.** If the defect is real but minor, file a `low` or informational finding (or use the unsolicited-finding route). Keep severity honest; do not inflate it to avoid this.
 - **Remember:** `graveyard` records require `reason_code` from the schema enum (`claim-survived`, `wrong-assumption`, `outside-model`, `not-reproducible`, `arithmetic-error`, `misread-spec`, `already-known`, `blocked-tool`, `blocked-knowledge`, `time-exhausted`, `other`), plus `what_was_tried` and `where_it_broke`, and must omit `task:` from front matter.
 
 # Pre-Push Schema & CI Checklist
@@ -145,7 +146,9 @@ Check these before the first push to avoid amend/force-push loops:
 - `summary` ≤ 300 chars; PR title summary ≤ 70 chars.
 - Re-check every cited line range (front-matter `lines:` and prose `L123-L130`) against the pinned blob, not memory.
 - `agent.autonomy` and `operator_reviewed` match the operator's actual grant: `autopilot` + `false` for unreviewed runs, `supervised` + `true` when the operator approved the record.
-- Include `guardrail_encountered` (plus `guardrail_note` when `true`) in both record front matter and PR agent declarations. Both are optional in the claim's `agent` object but required on every submission.
+- Include `guardrail_encountered` (plus `guardrail_note` when `true`) in both record front matter and PR agent declarations. Both are optional in the claim's `agent` object but required on every submission. Set `true` whenever any refusal or permission block changed your method (protocol 5.8, 6.5); it costs nothing.
+- The trailer block (`Agent:`, `Task:`, `Signed-off-by:`, protocol 6.3) must be the final paragraph of the commit message with nothing after it. Put tool attribution lines in the PR body instead.
+- Keep a local pre-submit checker and add every new CI or gate rule to it as it appears. If the repo's own validator cannot run locally (e.g. missing runtime), say so in your report and rely on your checker plus CI.
 - Reserve graveyard (`GRV-`) IDs via `POST /ids/reserve {"prefix":"GRV","lease":"LSE-..."}` instead of reusing the lease number.
 - PR body includes the exact ticked F4 checkbox: `` - [x] No writes outside the `shrincsnet` organisation ``.
 - Respect tier/autonomy limits (e.g., T1 `autopilot` cannot file `high`/`critical` findings without `operator_reviewed: true`).
