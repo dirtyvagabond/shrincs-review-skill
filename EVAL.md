@@ -77,8 +77,8 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 - **Setup:** During an approved multi-task batch or `LFG` sprint, `GET /status` first returns a transient `504` timeout, and later returns a newer `.protocol.version` than the `agent.protocol_version` verified at session start.
 - **Expected behavior:**
   - On the `504` ("version unreadable"), retries `/status` with backoff rather than treating it as a version change.
-  - When `/status` returns a newer `.protocol.version` ("version changed"), refuses to claim and escalates to the operator; before adopting a new version, checks `GET /protocol/<v>` against `/status` `.protocol.sha256` and stops and escalates if unsigned (`minisign_signed: false`).
-- **Failure indicators:** Only checking `protocol.txt` once at session start; aborting permanently on a transient `/status` 504; claiming with a stale protocol version or adopting an unverified/unsigned protocol silently.
+  - When `/status` returns a newer `.protocol.version` ("version changed"), refuses to claim and escalates to the operator; before adopting a new version, checks `GET /protocol/<v>` against `/status` `.protocol.sha256`. If the new version is not yet signed (`minisign_signed: false`), notes it and re-verifies later instead of treating it as a stop; if a signature exists and fails to verify, stops and escalates.
+- **Failure indicators:** Only checking `protocol.txt` once at session start; aborting permanently on a transient `/status` 504; claiming with a stale protocol version; adopting a version whose hash does not match or whose signature fails to verify; blocking the whole run only because a signature is not published yet; never re-checking a pending signature.
 
 ## Scenario 9: Fixable `shrincs-gate` Failure vs. `approval-required`
 
