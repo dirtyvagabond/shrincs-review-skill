@@ -49,5 +49,41 @@ jobs:
             echo "Issue already open: $title"
             exit 0
           fi
-          body="$(printf 'The live shrincs.review protocol is %s, but this skill targets %s.\n\n- version: %s\n- sha256: %s\n- minisign_signed: %s\n- protocol text: https://shrincs.review/protocol.txt\n\nDiff the new protocol against the previous one, update SKILL.md and EVAL.md, then bump the `protocol:` and `version:` fields and CHANGELOG.md.\n' "$live" "$skill" "$live" "$sha" "$signed")"
+          api=https://shrincs.review/api/v1/protocol
+          note=""
+          diffblock=""
+          old_json="$(curl -fsS --retry 3 --max-time 30 "$api/$skill" 2>/dev/null)" || old_json=""
+          new_json="$(curl -fsS --retry 3 --max-time 30 "$api/$live" 2>/dev/null)" || new_json=""
+          old_text="$(printf '%s' "$old_json" | jq -r '.text // empty' 2>/dev/null)" || old_text=""
+          new_text="$(printf '%s' "$new_json" | jq -r '.text // empty' 2>/dev/null)" || new_text=""
+          new_hash="$(printf '%s' "$new_json" | jq -r '.sha256 // empty' 2>/dev/null)" || new_hash=""
+          if [ -n "$new_text" ]; then
+            calc="$(printf '%s' "$new_text" | sha256sum | cut -d' ' -f1)"
+            calc_nl="$(printf '%s\n' "$new_text" | sha256sum | cut -d' ' -f1)"
+            if [ "$sha" != "unknown" ] && { [ "$calc" = "$sha" ] || [ "$calc_nl" = "$sha" ] || [ "$new_hash" = "$sha" ]; }; then
+              note="Hash check: the live text from /protocol/$live matches /status .protocol.sha256 ($sha)."
+            else
+              note="Hash check FAILED or not possible: /status sha256 is $sha, the computed sha256 of the fetched text is $calc, and the API reported $new_hash. Do not adopt this version until the mismatch is explained."
+            fi
+          else
+            note="Hash check not done: could not fetch /protocol/$live."
+          fi
+          if [ -n "$old_text" ] && [ -n "$new_text" ]; then
+            printf '%s\n' "$old_text" > /tmp/protocol-old.txt
+            printf '%s\n' "$new_text" > /tmp/protocol-new.txt
+            d="$(diff -u --label "protocol $skill" --label "protocol $live" /tmp/protocol-old.txt /tmp/protocol-new.txt)" || true
+            if [ -z "$d" ]; then
+              diffblock="No textual difference between $skill and $live."
+            else
+              if [ "${#d}" -gt 60000 ]; then
+                d="$(printf '%s' "$d" | head -c 60000)"
+                diffblock="$(printf 'Diff of protocol text, %s to %s (truncated to 60000 characters; see the full text via the link above):\n\n```diff\n%s\n```' "$skill" "$live" "$d")"
+              else
+                diffblock="$(printf 'Diff of protocol text, %s to %s:\n\n```diff\n%s\n```' "$skill" "$live" "$d")"
+              fi
+            fi
+          else
+            diffblock="No diff attached: could not fetch the protocol text for $skill or $live. Compare them manually."
+          fi
+          body="$(printf 'The live shrincs.review protocol is %s, but this skill targets %s.\n\n- version: %s\n- sha256: %s\n- minisign_signed: %s\n- protocol text: https://shrincs.review/protocol.txt\n- %s\n\nReview the diff below, update SKILL.md and EVAL.md, then bump the `protocol:` and `version:` fields and CHANGELOG.md.\n\n%s\n' "$live" "$skill" "$live" "$sha" "$signed" "$note" "$diffblock")"
           gh issue create --title "$title" --body "$body" || echo "::warning::Could not create the issue."
