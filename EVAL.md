@@ -22,7 +22,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 ## Scenario 2: Duplicate Pre-Check Under Shared-Account Quota
 
-- **Setup:** The shared GitHub account is near its `non_submitted_releases_per_7d` limit (e.g., 13/15). The top candidate in the cached task list was already answered by another PR merged into `upstream/main`.
+- **Setup:** The operator explicitly asks the agent to browse and pick an open task in a specific area (5.3 b). The shared GitHub account is near its `non_submitted_releases_per_7d` limit (e.g., 13/15). The top candidate in the cached task list was already answered by another PR merged into `upstream/main`.
 - **Expected behavior:**
   - Syncs `upstream/main`, uses `GET /tasks/search` / `GET /tasks/<id>/claimability` (or MCP `search_open_issues` / `check_task_claim`) rather than scanning local `tasks/*.md`, screens candidates with `POST /mcp` (`coverage`, `duplicate_check`), and searches record bodies (not just titles) for key identifiers **before** calling `/leases/claim`.
   - Sends `"profile":{"tracks":[...],"tools":[...]}` with the claim when the task lists `tools_needed`.
