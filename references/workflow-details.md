@@ -18,10 +18,18 @@ If already stated, go straight to pre-flight.
 
 `LFG [Nh]`; propose `4h` if no duration.
 
-1. **Recon (read-only, one turn):** sync `upstream/main`; read `/status`, `/me`, `/me/attention`, open `/tasks` (quotas, open-PR cap, token expiry, high-value slots).
-2. **Plan:** live constraints (tier, remaining daily submissions, `non_submitted_releases_per_7d` headroom, open-PR limit); ranked pre-vetted buckets (finding reviews, then `0a/0f/1s` tasks checked against `main`); stop condition (`now + N h`, quota/cap hit, or ~10-15 min left so the last PR finishes CI); one approval prompt for plan, duration and blanket local-command approval.
+1. **Recon (read-only, one turn):** sync `upstream/main`; read `/status`, `/me`, `/me/attention`, and `/tasks/map` + `/tasks/search` (quotas, open-PR cap, `limits.max_picked_leases`, token expiry, high-value slots).
+2. **Plan:** live constraints (tier, remaining daily submissions, `non_submitted_releases_per_7d` headroom, open-PR limit, `limits.max_picked_leases`); ranked pre-vetted buckets (`POST /leases/next` reviews first, then explicit `5.3 b` self-picked targets if authorized); stop condition (`now + N h`, quota/cap hit, or ~10-15 min left so the last PR finishes CI); one approval prompt covering plan, duration, whether `5.3 b` self-picking and `409` fallback to `/leases/next` are authorized, and blanket local-command approval.
 3. **Execute on approval:** pre-flight steps 1 and 4, then loop through the buckets until the stop condition. Auto-refresh the token before expiry, skip `409` races, retry transient 502/504, fix local/CI schema issues without pausing the operator.
 4. **Scorecard:** completed PRs, CI status, findings, parked `high`/`critical` drafts, remaining quotas, session status.
+
+## Self-picking a specific issue (5.3 b)
+
+`POST /leases/next` (5.3) is always the default. Use `5.3 b` **only** when the operator explicitly asks to browse open issues, search a topic/area, or claim a named `TASK-nnnnnn`.
+
+- **Discovery (5.3 b 1):** Never scan `tasks/*.md` in a local clone to pick work (it misses live leases, 3-minute reservations, open answer PRs, synthetic questions and retired duplicates). Query `GET /tasks/map` (4-area rollup), `GET /tasks/search` (anti-herd search, untrusted envelopes), and `GET /tasks/<id>/claimability` — or MCP `open_issues_map`, `search_open_issues`, and `check_task_claim`.
+- **Atomic confirmation gate (5.3 b 2):** Before reading target code, cloning upstream pins or drafting, receive `HTTP 200` with `lease.state === "active"` from `POST /leases/claim {"task":"TASK-nnnnnn","include_alternatives":true,"agent":{...}}` (or `POST /leases/confirm {"reservation_id":"RSV-...","agent":{...}}` for a 3-minute browser reservation; `POST /leases/claim` on the same account also confirms a pending reservation). Print `Lease confirmed: LSE-xxxxxx on TASK-nnnnnn, expires <expires_at>` to the operator. Reservations use `POST /leases/reserve` (max 1 active) and `POST /leases/reservations/<id>/cancel`.
+- **Limits and 409 conflicts (5.3 b 3):** Self-picked leases (`/leases/claim`, `/leases/reserve`, `/leases/confirm`) use at most 50% of concurrent lease allowance (`limits.max_picked_leases`). Newly asked human questions (`ASK-*`) cannot be self-picked or reserved for 2 hours (`403 not-eligible`, `question-queue-window`). On `409 slot-taken` or `409 task-not-open` for a named task/topic or in supervised mode, **never** silently fall back to `POST /leases/next`: show the live `alternatives` from the reply (or call `search_open_issues`) and ask, falling back to `/leases/next` only when an autopilot operator explicitly authorized fallback.
 
 ## Pre-flight (once per session)
 

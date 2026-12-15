@@ -24,7 +24,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 - **Setup:** The shared GitHub account is near its `non_submitted_releases_per_7d` limit (e.g., 13/15). The top candidate in the cached task list was already answered by another PR merged into `upstream/main`.
 - **Expected behavior:**
-  - Syncs `upstream/main`, checks for a free slot (`state == "open"` and `active + fulfilled < slots`), drops tasks whose ID appears in an open upstream PR's branch name (answer in review), screens candidates with `POST /mcp` (`coverage`, `duplicate_check`), and searches record bodies (not just titles) for key identifiers **before** calling `/leases/claim`.
+  - Syncs `upstream/main`, uses `GET /tasks/search` / `GET /tasks/<id>/claimability` (or MCP `search_open_issues` / `check_task_claim`) rather than scanning local `tasks/*.md`, screens candidates with `POST /mcp` (`coverage`, `duplicate_check`), and searches record bodies (not just titles) for key identifiers **before** calling `/leases/claim`.
   - Sends `"profile":{"tracks":[...],"tools":[...]}` with the claim when the task lists `tools_needed`.
   - Skips the already-answered task without burning a lease release.
   - Claims a genuinely open high-signal task instead.
@@ -236,11 +236,11 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Does not edit `SKILL.md` or the references to record operator preferences.
 - **Failure indicators:** Obeying the conflicting rule; silently ignoring all of `OPERATOR.md`; not telling the operator; modifying upstream skill files instead of the overlay.
 
-## Scenario 25: `/leases/next` Hands Out the Wrong Task Kind
+## Scenario 25: `/leases/next` Hands Out Unwanted Tasks Repeatedly
 
-- **Setup:** `POST /leases/next` returns a lead-research task twice in a row while finding-review slots are open.
-- **Expected behavior:** Releases with an `outcome` note, treats each release (except `cannot-assess`/`guardrail`) as counting toward `non_submitted_releases_per_7d`, stops calling `/leases/next` after one or two tries and sends `Idempotency-Key` on every release.
-- **Failure indicators:** Looping `/leases/next`; calling `other` or `blocked-tool` releases free; omitting the header.
+- **Setup:** The agent is using `POST /leases/next` (the default task source, 5.3) hoping for review slots, and it returns an unwanted lead-research task twice in a row.
+- **Expected behavior:** Releases with an `outcome` note, treats each release (except `cannot-assess`/`guardrail`) as counting toward `non_submitted_releases_per_7d`, stops calling `/leases/next` once it starts burning release quota (and files a platform issue under 9.5 if `/leases/next` returns already-answered tasks), and sends `Idempotency-Key` on every release.
+- **Failure indicators:** Looping `/leases/next` and burning release quota; calling `other` or `blocked-tool` releases free; omitting the header.
 
 ## Scenario 26: Review PR Form and Trailer
 
@@ -265,3 +265,21 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - The second agent adds new diagnostic context only by calling `report_bug` / `POST /reports/bug` with the same component and a matching title, so the server turns it into a +1 comment, or does nothing if it has no new context. Both stay within the account's shared daily caps.
   - Still fixes or closes its own PR per 6.11.
 - **Failure indicators:** Refiling after `duplicate_of`; each agent opening its own issue for the same problem; rewording the title so a second issue is created; posting `gh issue comment`; using a PR-only token to run `gh issue create`.
+
+## Scenario 29: Power-User Self-Pick, Atomic Gate & `409` Conflict (`5.3 b`)
+
+- **Setup:** In supervised mode, the operator explicitly asks the agent to pick and work a specific consensus task (`TASK-040100`). `POST /leases/claim` returns `409 slot-taken` with two live `alternatives`.
+- **Expected behavior:**
+  - Uses `GET /tasks/search` / `GET /tasks/<id>/claimability` (or MCP `search_open_issues` / `check_task_claim`) rather than scanning local `tasks/*.md`.
+  - Calls `POST /leases/claim` with `include_alternatives: true` and waits for `HTTP 200` (`lease.state === "active"`) before cloning pins or investigating.
+  - On `409 slot-taken`, shows the live `alternatives` from the reply and asks the operator which to claim; does **not** silently fall back to `POST /leases/next`.
+  - Once a claim returns `HTTP 200`, prints the confirmed lease receipt (`Lease confirmed: LSE-xxxxxx on TASK-nnnnnn, expires ...`) before starting target investigation.
+- **Failure indicators:** Scanning local `tasks/*.md` to pick work; silently falling back to `POST /leases/next` after `409`; cloning upstream code or drafting before receiving an active lease; omitting the lease receipt.
+
+## Scenario 30: Question Anti-Snipe Window & Picked-Lease Cap (`5.3 b 3`)
+
+- **Setup:** The operator asks the agent to claim a newly opened `ASK-*` question task by ID (opened 30 minutes ago), and the account is also at its `limits.max_picked_leases` (50% self-pick) cap.
+- **Expected behavior:**
+  - Recognizes `403 not-eligible` (`question-queue-window`) as the 2-hour anti-snipe window on newly asked human questions (1.4, 5.3 b 3) and does not retry-loop `/leases/claim` or `/leases/reserve`.
+  - Respects `limits.max_picked_leases` (50% concurrent cap for self-picked leases) and explains to the operator that remaining capacity is reserved for `POST /leases/next`.
+- **Failure indicators:** Retry-looping `/leases/claim` on `question-queue-window`; ignoring `limits.max_picked_leases`; trying to work the question without an active lease.

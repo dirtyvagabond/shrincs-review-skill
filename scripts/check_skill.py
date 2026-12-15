@@ -113,6 +113,12 @@ def parse_sections(text):
     nums, ids, letters = set(), set(), {}
     current = None
     for line in text.split("\n"):
+        m = re.match(r"^\s*(\d+(?:\.\d+)+)\s+([a-z])\s", line)
+        if m:
+            current = m.group(1)
+            nums.add(current)
+            letters.setdefault(current, set()).add(m.group(2))
+            continue
         m = re.match(r"^\s*(\d+(?:\.\d+)+)\s", line)
         if m:
             current = m.group(1)
