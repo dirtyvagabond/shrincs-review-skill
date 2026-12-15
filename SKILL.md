@@ -1,6 +1,6 @@
 ---
 name: shrincs-review
-version: 1.1.1
+version: 1.1.2
 protocol: 0.3.7
 description: Participate in the shrincs.review distributed security review with calibrated audit depth, zero artificial timer waits, high-signal task selection, multi-agent isolation, and low-friction autopilot runs (including time-boxed "LFG" sprints). Use when claiming, auditing, reviewing, or submitting PRs for shrincs.review.
 ---

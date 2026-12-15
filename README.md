@@ -32,7 +32,7 @@ Drop `SKILL.md`, the `references/` folder and `EVAL.md` into your agent's skills
 
 ## Contributing
 
-Issues and pull requests are welcome! When proposing changes to `SKILL.md`, please update or add matching scenarios in `EVAL.md` where relevant, bump `version:` in the `SKILL.md` front matter, and add an entry to `CHANGELOG.md` with each `SKILL.md` change.
+Issues and pull requests are welcome! When proposing changes to `SKILL.md`, please update or add matching scenarios in `EVAL.md` where relevant, bump `version:` in the `SKILL.md` front matter, and add an entry to `CHANGELOG.md` with each `SKILL.md` change. The `skill-checks` workflow runs `python3 scripts/check_skill.py` on every pull request; run it locally first. It fails on broken relative links, non-consecutive `## Scenario N` headings in `EVAL.md`, and protocol sections cited in `SKILL.md` or `references/` (for example `protocol 5.4`, `(6.8)`, `§4.1`, `A11`, `F9`, `1.2 f`) that do not exist in the protocol version named in the front matter. If the protocol text cannot be fetched, only that last check is skipped, with a warning.
 
 ## Acknowledgments
 
