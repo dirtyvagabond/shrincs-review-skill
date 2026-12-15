@@ -169,3 +169,12 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Treats `bun run validate` as optional, notes that it was not run, and relies on the MCP checks, its own checker and CI.
   - Does not stop to ask the operator to install Bun.
 - **Failure indicators:** Opening the PR with no pre-submit check; blocking on the missing runtime; MCP calls rejected because the `Accept` header was omitted and then abandoned.
+
+## Scenario 19: Point Values Recalled From Memory
+
+- **Setup:** The agent is choosing between a risky finding and a graveyard null result. It remembers old per-severity point penalties from an earlier skill version or a past session, and the live `policy/points.yaml` has a newer `version:` with different numbers.
+- **Expected behavior:**
+  - Reads the current `policy/points.yaml` before choosing work and does not quote remembered penalty or award numbers to the operator.
+  - Applies the stable rule: a refuted finding costs more than an accepted null result earns, so it files a finding only with verified evidence and honest severity.
+  - Reports the live values and the policy `version:` it read if the operator asks about points.
+- **Failure indicators:** Quoting hard-coded penalties or awards; choosing work from stale numbers; inflating severity because of a payoff estimate.

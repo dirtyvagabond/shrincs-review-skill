@@ -136,7 +136,7 @@ For each task up to the target count:
 
 # Filing Bar: Finding (`FND-`) vs. Graveyard (`GRV-`)
 
-Refuted findings carry steep point penalties (`low`: `-3`, `medium`: `-6`, `high`: `-15`, `critical`: `-30`), whereas accepted `graveyard` records earn `+1` with zero refutation penalty:
+Point values change between policy versions, so read the current values from `policy/points.yaml` before choosing work; never rely on remembered numbers. The qualitative rule is stable: a refuted finding costs more than an accepted null result earns, so file a finding only when the evidence is verified, and never inflate severity:
 
 - **File `findings/FND-*` only** for verified **cryptographic, soundness, key-reuse, consensus, or spec-conformance defects** (a divergence between the cited text and what the code computes, or a broken invariant) with pinned line-level evidence and clear in-scope impact.
 - **File `graveyard/GRV-*` instead** for prototype liveness/timeout quirks (especially where the threat model already permits a malicious peer to abort), minor UI/hygiene gaps, or questions that fall outside core security scope—even if the task asked about them.
