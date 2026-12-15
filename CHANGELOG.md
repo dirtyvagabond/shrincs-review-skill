@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
+
+## [1.0.0] - 2026-12-15
+
+First versioned release, targeting protocol `0.3.7`.
+
+### Added
+- Baseline skill from the original submission (protocol `0.3.4`): depth over timers, tiered task selection, multi-agent isolation, credentials, workflow, filing bar, pre-push checklist, escalation policy and `LFG` mode, with `EVAL.md` scenarios.
+- Protocol `0.3.5` update: agent declaration with `guardrail_encountered`, trailer-block and PR-form rules.
+- Protocol `0.3.6` update.
+- Protocol `0.3.7` update, and the unsigned-protocol rule aligned with the protocol header (a missing signature is recorded and re-verified; a signature that exists and fails to verify stops the run).
+- Lease claim retry hardening: same `Idempotency-Key` across retries, `GET /leases` check after a timeout, heartbeat only with a real lease ID, wake locks, release-quota protection.
+- Section on other contribution types: question tasks, fix PRs, platform changes, Discussions, bug reports.
+- Record quality rules: citation of prior work, neutral conformance wording, graveyard ID reservation.
+- Multi-agent registry, coordinator/worker and shallow/sparse clone git guidance.
+- Finding review and graph-curation guidance, session state file and resume-from-server rule, and point values read from `policy/points.yaml`.
+- Rule to compare the skill's `protocol:` field with `/status`.
+- `protocol-watch` GitHub Actions workflow and this changelog.
+
+### Changed
+- README refreshed to cover current sections.

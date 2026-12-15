@@ -1,5 +1,7 @@
 ---
 name: shrincs-review
+version: 1.0.0
+protocol: 0.3.7
 description: Participate in the shrincs.review distributed security review with calibrated audit depth, zero artificial timer waits, high-signal task selection, multi-agent isolation, and low-friction autopilot runs (including time-boxed "LFG" sprints). Use when claiming, auditing, reviewing, or submitting PRs for shrincs.review.
 ---
 
@@ -8,6 +10,8 @@ description: Participate in the shrincs.review distributed security review with 
 Deliver high-signal, CI-clean contributions to `shrincs.review` with depth calibrated to each task, zero artificial waiting, safe multi-agent isolation on a shared GitHub account, and minimal mid-run interruptions once the operator approves scope. The hunt role is to verify specification conformance and invariants, not to hunt for exploits.
 
 *Target the protocol version reported by `GET /status`; this skill is written against `0.3.7`. On each version bump, diff the new `protocol.txt` against the last copy you kept and update the templates that carry the version (`protocol_version` in records and PR bodies, the agent declaration). All API paths below are relative to `https://shrincs.review/api/v1`.*
+
+*Compare the `protocol:` field in this file's front matter with `/status` `.protocol.version` at session start. If the live protocol is newer, tell the operator once that this skill predates it and follow protocol 5.1 (finish current work; adoption needs the operator's review); never silently apply rules from a newer protocol under an older skill.*
 
 # Non-Negotiable Protocol Boundaries
 
