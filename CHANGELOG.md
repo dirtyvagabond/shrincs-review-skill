@@ -2,6 +2,11 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.1.2] - 2026-12-15
+
+### Added
+- `skill-checks` workflow and `scripts/check_skill.py` (stdlib only): fails on broken relative markdown links, non-consecutive `EVAL.md` scenario numbers, and cited protocol sections (`5.4`, `A11`, `F9`, `1.2 f`, ...) missing from the protocol version in the front matter (skipped with a warning if the protocol cannot be fetched). README contributing note mentions it.
+
 ## [1.1.1] - 2026-12-15
 
 ### Changed
