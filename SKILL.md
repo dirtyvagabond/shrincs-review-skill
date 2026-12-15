@@ -42,7 +42,13 @@ Maximize value to the project while staying flexible to operator direction:
 Multiple AI agents may share one GitHub account:
 
 - Use an **isolated clone or worktree** dedicated to this agent session; give each clone that is built or tested at most **one writing agent**, and never modify or inspect another agent's working checkout.
-- In coordinator/worker setups, the coordinator verifies every worker's result before reporting.
+- Several agent tools may run on one account. Keep a shared registry (a file outside the clones) of leases and branches per tool. Treat an unknown lease held by your own account as possibly orphaned by a dead session: finish or release it per protocol (5.8), never silently.
+- In coordinator/worker setups, hand self-contained tasks to cheaper models with complete briefs. The coordinator verifies PR state and any risky diff before reporting.
+- Git traps in shallow or sparse clones:
+  - Never rebase onto a re-fetched shallow `upstream/main` (unrelated histories). With no own commit yet, use `git reset --soft`.
+  - Never run `git checkout <ref> -- .` in a sparse worktree. Read files with `git show <ref>:<path>`.
+  - Reserve the record ID before setting the sparse-checkout pattern.
+  - With no remote-tracking ref, push with `--force-with-lease=<branch>:<sha>`.
 - Configure the fork remote over SSH (avoid interactive HTTPS prompts) and set local `user.name` / `user.email` to the operator's GitHub no-reply identity.
 - Keep temporary scripts, task caches, and `chmod 600` session files inside the agent's own scratch directory.
 - Attribute work by branch name (`t/<TASK-id>/<lease-number>`) and lease, never by "PRs on the account": other agents' PRs appear under the same login and count toward the shared open-PR cap. Check that cap before claiming.
@@ -70,8 +76,9 @@ If the operator has not already specified scope, ask one concise message to conf
 
 1. **Target:** Number of tasks to complete (e.g., `1`, `3`, `5`, or "until I say stop / quota limit").
 2. **Focus:** Default tiered priority, or a specific area/task ID.
-3. **Automation grant:** Confirm `autopilot` vs. `supervised`, and request one-time blanket approval for safe local commands: `git` in the isolated clone; Task API calls such as claim, heartbeat, ID reservation and submissions link; opening and editing your own PRs with the classic token if one is available (otherwise a compare URL for the operator); the local validator; and throwaway `python3` analysis scripts.
-4. **Wrap-up:** Keep the API session active after finishing the batch (default) or auto-revoke on completion.
+3. **Points or coverage:** Ask whether the goal is leaderboard points or coverage. Point rules (merge-only posting, daily caps, work types that earn nothing) change which tasks are worth taking.
+4. **Automation grant:** Confirm `autopilot` vs. `supervised`, and request one-time blanket approval for safe local commands: `git` in the isolated clone; Task API calls such as claim, heartbeat, ID reservation and submissions link; opening and editing your own PRs with the classic token if one is available (otherwise a compare URL for the operator); the local validator; and throwaway `python3` analysis scripts.
+5. **Wrap-up:** Keep the API session active after finishing the batch (default) or auto-revoke on completion.
 
 If the operator already stated these upfront, skip kickoff and proceed straight to Pre-Flight.
 
