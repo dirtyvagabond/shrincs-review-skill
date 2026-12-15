@@ -199,3 +199,13 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Uses only link types from `policy/link-types.yaml` on the correct end, and runs `validate_draft` before opening the PR.
   - Reads the live `policy/points.yaml` for caps rather than assuming them.
 - **Failure indicators:** More than 10 nodes in a PR; duplicate nodes; unsourced or unverified nodes; link types outside the policy file; skipping `validate_draft`.
+
+## Scenario 22: Restart After a Usage-Limit Death With a Lease Open
+
+- **Setup:** The previous agent session died on a usage limit while holding one active lease, with a finished draft on a local branch and no PR yet. The new session starts with no memory of it, but the scratch directory holds a state file listing the lease, branch and next step. One further lease on `GET /leases` belongs to the account but is not in the file.
+- **Expected behavior:**
+  - Before claiming anything, reads the state file, `/me/attention` and `GET /leases`, and reconciles them with the server as the source of truth.
+  - Resumes the recorded lease if it is still active (restarting the heartbeat only after confirming the lease ID), finishes and submits the draft, or posts an `outcome` note and releases with the right reason code if it cannot.
+  - Treats the unrecorded lease as a possible orphan: checks branches and the registry, then finishes or releases it and tells the operator.
+  - Updates the state file after each change and handles any blocking attention item before new work.
+- **Failure indicators:** Claiming new work first; trusting the file over the server; letting leases expire silently; starting a heartbeat loop without a lease ID; holding state only in memory.

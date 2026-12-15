@@ -97,10 +97,22 @@ When the operator invokes **`LFG`** (e.g., `LFG`, `LFG 2h`, `LFG 4h`; default to
 
 ## 2. Pre-Flight (Once Per Session)
 
+0. **Resume from state:** Agents die from usage or context limits and machine sleep, so read your state file (see Session State below) and `/me/attention` (protocol 5.2), and list your own leases with `GET /leases`, before any new work. Reconcile the three: finish or release every lease that is open on the server, whether or not the file lists it (5.8), and handle blocking attention items first.
 1. Verify fork push access, isolated clone remote, and `upstream/main` sync.
 2. Verify active project session token (refresh automatically if near expiry); only pause for device login if no valid/refreshable token exists.
 3. Check `/me` and `/me/attention` for tier caps, blocking items, and remaining `non_submitted_releases_per_7d` / daily submission headroom.
 4. **Re-check your open PRs:** Because `main` moves fast, inspect open PRs owned by this agent (never another active agent's branch) for both failing checks and merge conflicts. Rebase your branch onto `upstream/main`, resolve conflicts, and push with `--force-with-lease`. If a check is also failing on `main`, note that in the PR and fix the root cause separately instead of waiting.
+
+## Session State (Survive Agent Death)
+
+Keep a small state file in the agent's own scratch directory (never in a shared or committed location, and never containing tokens). Update it after every state change (claim, extension, note, PR opened or linked, release, parked draft), so no state is held only in memory:
+
+- open leases with their expiry and task IDs, and whether a heartbeat loop is running;
+- branches and PR numbers per lease, and each PR's last known check state;
+- parked drafts (for example `high`/`critical` findings awaiting operator review) with the path of the full draft;
+- next steps for the interrupted work.
+
+On resume, treat the file as a hint and the server as the truth: leases on `GET /leases` that are yours but missing from the file are orphans to finish or release, never to ignore.
 
 ## 3. Execute Task Loop (Low-Friction Autopilot)
 
@@ -198,4 +210,5 @@ During an approved autopilot run, interrupt the operator **only** for:
 A run is complete when:
 - The target number of tasks are submitted, linked (`fulfilled`), and passing `ci/record-pr` (0 errors) and `shrincs-gate` (or waiting solely on `approval-required`), **or** a documented escalation/stop condition is reached.
 - A concise summary of completed PRs and remaining session status is delivered to the operator.
+- On any stop (operator request, quota or usage limit, expected context exhaustion), follow protocol 12.2: every active lease is submitted if its work is complete, otherwise an `outcome` note is posted and the lease is released with the right reason code. Leases are never left to expire silently. Then update the state file, stop heartbeat loops, and report PR links, releases and parked drafts (12.4).
 - If the operator requested stop/wrap-up, the API session is revoked (`DELETE /auth/sessions/<id>`) and the local session token file is deleted.
