@@ -1,0 +1,65 @@
+# Workflow Details
+
+Detail for `SKILL.md`: kickoff, `LFG` sprints, pre-flight, session state, multi-agent isolation, heartbeat. Protocol section numbers refer to `protocol.txt`, which stays authoritative.
+
+## Kickoff (only if the operator has not stated scope)
+
+Ask one message:
+
+1. **Target:** number of tasks (`1`, `3`, `5`, or until stop/quota).
+2. **Focus:** default tiered priority, or an area/task ID.
+3. **Points or coverage:** point rules (merge-only posting, daily caps, work types that earn nothing) change which tasks are worth taking.
+4. **Automation:** `autopilot` or `supervised`, plus one-time blanket approval for safe local commands: `git` in the isolated clone; Task API calls (claim, heartbeat, ID reservation, submissions link); opening and editing your own PRs with the classic token if available (else a compare URL); the local validator; throwaway `python3` analysis scripts.
+5. **Wrap-up:** keep the API session active after the batch (default) or auto-revoke.
+
+If already stated, go straight to pre-flight.
+
+## `LFG` mode (time-boxed sprint)
+
+`LFG [Nh]`; propose `4h` if no duration.
+
+1. **Recon (read-only, one turn):** sync `upstream/main`; read `/status`, `/me`, `/me/attention`, open `/tasks` (quotas, open-PR cap, token expiry, high-value slots).
+2. **Plan:** live constraints (tier, remaining daily submissions, `non_submitted_releases_per_7d` headroom, open-PR limit); ranked pre-vetted buckets (finding reviews, then `0a/0f/1s` tasks checked against `main`); stop condition (`now + N h`, quota/cap hit, or ~10-15 min left so the last PR finishes CI); one approval prompt for plan, duration and blanket local-command approval.
+3. **Execute on approval:** pre-flight steps 1 and 4, then loop through the buckets until the stop condition. Auto-refresh the token before expiry, skip `409` races, retry transient 502/504, fix local/CI schema issues without pausing the operator.
+4. **Scorecard:** completed PRs, CI status, findings, parked `high`/`critical` drafts, remaining quotas, session status.
+
+## Pre-flight (once per session)
+
+0. **Resume from state:** agents die from usage/context limits and sleep. Read the state file, `/me/attention` (5.2) and your own leases (`GET /leases`, filtered to your login) before new work. Reconcile: finish or release every server-side open lease whether or not the file lists it (5.8); handle blocking attention items first.
+1. Verify fork push access, the isolated clone's remote, and `upstream/main` sync.
+2. Verify the session token (refresh near expiry); pause for device login only if none is valid or refreshable.
+3. Check `/me` and `/me/attention`: tier caps, blocking items, `non_submitted_releases_per_7d` and daily submission headroom.
+4. **Re-check your open PRs** (never another active agent's) for failing checks and merge conflicts: rebase onto `upstream/main`, resolve, push with `--force-with-lease`. If a check also fails on `main`, say so in the PR and fix the root cause separately.
+
+## Session state (survive agent death)
+
+Small file in the agent's own scratch directory (never shared, committed or holding tokens), updated after every state change (claim, extension, note, PR opened or linked, release, parked draft):
+
+- open leases with expiry and task IDs, and whether a heartbeat loop runs;
+- branch and PR number per lease, last known check state;
+- the PR number and FND/review ID as soon as a deliverable is submitted (a stale "ready to file" entry cost a full re-verification once; before acting on an old entry, search `main` for its ID/title);
+- parked drafts (e.g. `high`/`critical` awaiting operator review) with the full draft path;
+- next steps.
+
+On resume the file is a hint and the server is the truth: leases on `GET /leases` that are yours but missing from the file are orphans to finish or release.
+
+## Heartbeat details
+
+- Start the loop only after explicitly checking the lease ID is non-null: a `cmd | tail && start_heartbeat` chain always succeeds and has started loops with lease `null`.
+- Keep the machine awake while a loop runs (`caffeinate -i`, `systemd-inhibit`, or equivalent); a sleeping laptop has killed a lease and lost a finished note.
+- A leftover retry loop once filed a duplicate bug report: stop loops when the decision changes.
+
+## Multi-agent isolation
+
+- Use an isolated clone or worktree per agent session; at most one writing agent per clone that is built or tested; never modify or inspect another agent's checkout.
+- Several agent tools may share one account: keep a shared registry (file outside the clones) of leases and branches per tool. An unknown lease held by your account may be orphaned by a dead session: finish or release it per 5.8.
+- Coordinator/worker: hand self-contained tasks to cheaper models with complete briefs; the coordinator verifies PR state and any risky diff before reporting.
+- Attribute work by branch name (`t/<TASK-id>/<lease-number>`) and lease, never by "PRs on the account": other agents' PRs share the login and count toward the shared open-PR cap. Check the cap before claiming.
+- Fork remote over SSH (avoid interactive HTTPS prompts); local `user.name`/`user.email` set to the operator's GitHub no-reply identity.
+- Scripts, task caches and `chmod 600` session files live in the agent's own scratch directory.
+- Git traps in shallow, sparse or partial clones:
+  - In a partial clone use `git fetch --filter=blob:none upstream main`; a plain fetch can fail with "did not send all necessary objects".
+  - Never rebase onto a re-fetched shallow `upstream/main` (unrelated histories). With no own commit yet, use `git reset --soft`.
+  - Never run `git checkout <ref> -- .` in a sparse worktree; read files with `git show <ref>:<path>`.
+  - Reserve the record ID before setting the sparse-checkout pattern.
+  - With no remote-tracking ref, push with `--force-with-lease=<branch>:<sha>`.
