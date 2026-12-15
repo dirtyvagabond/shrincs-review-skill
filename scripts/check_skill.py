@@ -110,12 +110,21 @@ def fetch_protocol(version):
 
 
 def parse_sections(text):
-    nums, ids, letters = set(), set(), {}
+    nums, ids, letters, subnums = set(), set(), {}, {}
     current = None
+    current_letter = None
     for line in text.split("\n"):
+        m = re.match(r"^(\d+(?:\.\d+)+) ([a-z])(?:\s+[A-Z]|$)", line)
+        if m:
+            current = m.group(1)
+            current_letter = m.group(2)
+            nums.add(current)
+            letters.setdefault(current, set()).add(current_letter)
+            continue
         m = re.match(r"^\s*(\d+(?:\.\d+)+)\s", line)
         if m:
             current = m.group(1)
+            current_letter = None
             nums.add(current)
             continue
         m = re.match(r"^\s*([AF]\d+)\.", line)
@@ -124,8 +133,13 @@ def parse_sections(text):
             continue
         m = re.match(r"^\s+([a-z])\.\s", line)
         if m and current:
-            letters.setdefault(current, set()).add(m.group(1))
-    return nums, ids, letters
+            current_letter = m.group(1)
+            letters.setdefault(current, set()).add(current_letter)
+            continue
+        m = re.match(r"^\s+(\d+)\.\s+[A-Z]", line)
+        if m and current and current_letter:
+            subnums.setdefault((current, current_letter), set()).add(m.group(1))
+    return nums, ids, letters, subnums
 
 
 CITE_PATTERNS = [
@@ -134,6 +148,7 @@ CITE_PATTERNS = [
     ("num", re.compile(r"\((\d+\.\d+)\)")),
     ("id", re.compile(r"(?<![\w.])([AF]\d+)(?![\w.]*\d)\b")),
     ("letter", re.compile(r"(?<![\w.])(\d+\.\d+) ([a-z])\b(?![-'])")),
+    ("subnum", re.compile(r"(?<![\w.])(\d+\.\d+) ([a-z]) (\d+)\b")),
 ]
 
 
@@ -147,7 +162,7 @@ def check_citations():
     except Exception as e:  # network, HTTP, JSON
         print(f"WARNING: could not fetch protocol {version} ({e}); skipping citation check.")
         return
-    nums, ids, letters = parse_sections(text)
+    nums, ids, letters, subnums = parse_sections(text)
     if not nums or not ids:
         print("WARNING: protocol text had no recognisable sections; skipping citation check.")
         return
@@ -167,6 +182,10 @@ def check_citations():
                             fail(f"{rel}:{n}: cites protocol section {ref} (item {m.group(2)}), section not found in protocol {version}")
                         elif ref in letters and m.group(2) not in letters[ref]:
                             fail(f"{rel}:{n}: cites item {ref} {m.group(2)}, but section {ref} has items {sorted(letters[ref])}")
+                    elif kind == "subnum":
+                        key = (ref, m.group(2))
+                        if key in subnums and m.group(3) not in subnums[key]:
+                            fail(f"{rel}:{n}: cites item {ref} {m.group(2)} {m.group(3)}, but {ref} {m.group(2)} has items {sorted(subnums[key])}")
     print(f"Checked protocol citations against protocol {version} "
           f"({len(nums)} sections, {len(ids)} A/F items).")
 

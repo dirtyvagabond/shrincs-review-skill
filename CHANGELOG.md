@@ -2,6 +2,18 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.5.0] - 2026-12-15
+
+### Changed
+- Targets protocol `0.3.9` (front matter `protocol:`).
+- `SKILL.md` Task Selection now makes `POST /leases/next` the default task source (protocol 1.1, 5.3) and makes self-picking by ID (`5.3 b`) opt-in when the operator explicitly asks to browse/search a topic or claim a named `TASK-nnnnnn`. Replaced manual GraphQL open-PR branch scraping and `GET /tasks` pagination with the `0.3.9` discovery endpoints/MCP tools.
+- `EVAL.md` Scenarios 2 and 25 updated for `0.3.9` discovery and `/leases/next`-as-default semantics; `README.md` scenario count updated (30).
+
+### Added
+- Power-user self-pick flow (`5.3 b`) in `SKILL.md` and `references/workflow-details.md`: `GET /tasks/map`, `GET /tasks/search`, `GET /tasks/<id>/claimability` and MCP `open_issues_map`, `search_open_issues`, `check_task_claim` (never scan local `tasks/*.md`); atomic confirmation gate (`POST /leases/claim` with `include_alternatives: true`, `POST /leases/reserve`/`confirm`/`cancel`, print confirmed lease receipt before investigating); 50% `limits.max_picked_leases` cap; 2-hour `ASK-*` `question-queue-window` anti-snipe rule (1.4); and no silent fallback to `/leases/next` on `409` for named tasks/topics or in supervised mode.
+- `EVAL.md` Scenarios 29 (self-pick atomic gate & `409` conflict) and 30 (question anti-snipe window & picked-lease cap).
+- `scripts/check_skill.py` now parses top-level lettered subsections (such as `5.3 b`) when validating protocol citations.
+
 ## [1.4.0] - 2026-12-15
 
 ### Changed

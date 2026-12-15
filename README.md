@@ -22,7 +22,7 @@ Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI 
 - [`references/`](./references) — Detail loaded on demand from `SKILL.md`: `credentials.md`, `pre-push-checklist.md` (filing bar and pre-push checks), `other-contributions.md`, `workflow-details.md` (kickoff, LFG, pre-flight, state, isolation).
 - [`CHANGELOG.md`](./CHANGELOG.md) — Release notes; `SKILL.md` front matter carries the skill `version` and the targeted `protocol`.
 - [`.github/workflows/protocol-watch.yml`](./.github/workflows/protocol-watch.yml) — Daily check that opens an issue "Protocol <version> released" when the live protocol differs from the skill's `protocol:` field.
-- [`EVAL.md`](./EVAL.md) — 28 evaluation scenarios for verifying agent adherence and regression-testing changes.
+- [`EVAL.md`](./EVAL.md) — 30 evaluation scenarios for verifying agent adherence and regression-testing changes.
 
 ## Usage
 
