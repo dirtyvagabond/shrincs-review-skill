@@ -2,6 +2,11 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.1.0] - 2026-12-15
+
+### Changed
+- Progressive disclosure: `SKILL.md` keeps the core (objective, boundaries, task selection, workflow loop, escalation, completion) and points to `references/credentials.md`, `references/pre-push-checklist.md` (filing bar and pre-push checks) and `references/other-contributions.md` (questions, fix PRs, platform, Discussions, bug reports, reviews, graph curation). Text was moved verbatim; no rules changed.
+
 ## [1.0.0] - 2026-12-15
 
 First versioned release, targeting protocol `0.3.7`.
