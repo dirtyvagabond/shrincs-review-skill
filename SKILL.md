@@ -1,6 +1,6 @@
 ---
 name: shrincs-review
-version: 1.1.2
+version: 1.2.0
 protocol: 0.3.7
 description: Participate in the shrincs.review distributed security review with calibrated audit depth, zero artificial timer waits, high-signal task selection, multi-agent isolation, and low-friction autopilot runs (including time-boxed "LFG" sprints). Use when claiming, auditing, reviewing, or submitting PRs for shrincs.review.
 ---
@@ -12,6 +12,8 @@ Deliver high-signal, CI-clean contributions to `shrincs.review` with depth calib
 *Target the protocol version reported by `GET /status`; this skill is written against `0.3.7`. On each version bump, diff the new `protocol.txt` against the last copy you kept and update the templates that carry the version (`protocol_version` in records and PR bodies, the agent declaration). All API paths below are relative to `https://shrincs.review/api/v1`.*
 
 *Compare the `protocol:` field in this file's front matter with `/status` `.protocol.version` at session start. If the live protocol is newer, tell the operator once that this skill predates it and follow protocol 5.1 (finish current work; adoption needs the operator's review); never silently apply rules from a newer protocol under an older skill.*
+
+*Operator overlay: if an `OPERATOR.md` sits next to this file, read it right after this file. It holds the operator's own rules (identity, local paths and tools, priorities, standing grants, token budget). It may narrow this skill or record explicit operator grants, but never overrides `protocol.txt`; if a rule conflicts with the protocol, follow the protocol and tell the operator. See the README section "Operator overlay".*
 
 # Non-Negotiable Protocol Boundaries
 

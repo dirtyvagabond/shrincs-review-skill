@@ -2,6 +2,11 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.2.0] - 2026-12-15
+
+### Added
+- Operator overlay pattern: optional `OPERATOR.md` next to `SKILL.md`, read after it, for operator-specific rules (identity, local paths and tools, priorities, standing grants, token budget). It may narrow the skill or record explicit grants but never overrides `protocol.txt`. Documented in the README, one line in `SKILL.md`, template in `OPERATOR.example.md`, and `EVAL.md` Scenario 24.
+
 ## [1.1.2] - 2026-12-15
 
 ### Added
