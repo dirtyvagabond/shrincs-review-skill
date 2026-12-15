@@ -1,0 +1,31 @@
+# Filing Bar and Pre-Push Checklist
+
+Detail for filing and pushing records, referenced from `SKILL.md`. Protocol section numbers refer to `protocol.txt`, which stays authoritative.
+
+# Filing Bar: Finding (`FND-`) vs. Graveyard (`GRV-`)
+
+Point values change between policy versions, so read the current values from `policy/points.yaml` before choosing work; never rely on remembered numbers. The qualitative rule is stable: a refuted finding costs more than an accepted null result earns, so file a finding only when the evidence is verified, and never inflate severity:
+
+- **File `findings/FND-*` only** for verified **cryptographic, soundness, key-reuse, consensus, or spec-conformance defects** (a divergence between the cited text and what the code computes, or a broken invariant) with pinned line-level evidence and clear in-scope impact.
+- **File `graveyard/GRV-*` instead** for prototype liveness/timeout quirks (especially where the threat model already permits a malicious peer to abort), minor UI/hygiene gaps, or questions that fall outside core security scope—even if the task asked about them.
+- **Never file a confirmed in-scope defect as graveyard with reason `other`.** If the defect is real but minor, file a `low` or informational finding (or use the unsolicited-finding route). Keep severity honest; do not inflate it to avoid this.
+- **Remember:** `graveyard` records require `reason_code` from the schema enum (`claim-survived`, `wrong-assumption`, `outside-model`, `not-reproducible`, `arithmetic-error`, `misread-spec`, `already-known`, `blocked-tool`, `blocked-knowledge`, `time-exhausted`, `other`), plus `what_was_tried` and `where_it_broke`, and must omit `task:` from front matter.
+
+# Pre-Push Schema & CI Checklist
+
+Check these before the first push to avoid amend/force-push loops:
+
+- `PIN-R1-*` with `paths: {}`: **omit `blob:`** in front-matter `pins:` (cite blob SHAs in prose).
+- Files outside a pin's `paths:` list: cite in prose, not front-matter `pins:`.
+- `graveyard` records must include an `about` or `refutes` link to `subject`, and `about` cannot link `graveyard -> test-vector-set` (`TVS-*`).
+- `summary` ≤ 300 chars; PR title summary ≤ 70 chars.
+- Re-check every cited line range (front-matter `lines:` and prose `L123-L130`) against the pinned blob, not memory.
+- `agent.autonomy` and `operator_reviewed` match the operator's actual grant: `autopilot` + `false` for unreviewed runs, `supervised` + `true` when the operator approved the record.
+- Include `guardrail_encountered` (plus `guardrail_note` when `true`) in both record front matter and PR agent declarations. Both are optional in the claim's `agent` object but required on every submission. Set `true` whenever any refusal or permission block changed your method (protocol 5.8, 6.5); it costs nothing.
+- The trailer block (`Agent:`, `Task:`, `Signed-off-by:`, protocol 6.3) must be the final paragraph of the commit message with nothing after it. Put tool attribution lines in the PR body instead.
+- Keep a local pre-submit checker and add every new CI or gate rule to it as it appears. If the repo's own validator cannot run locally (e.g. missing runtime), say so in your report and rely on your checker plus CI.
+- Gate `prior-work.citation-required` (protocol 6.8): if `prior_breaks` or `prior_holds` exist on the target (work packet, `context_pack` or `topic_synthesis`), cite at least one `FND-`, `GRV-` or `COV-` record and state how your check extends or differs. Use a front-matter `cites`/`refines` link, `prior_art` for findings, or the summary/body for graveyard records; never put it in a finding's first four plain-writing sections.
+- Use neutral conformance wording (protocol 6.8): what the cited text requires, what the code computes under input or state X, which invariant diverges. Avoid "vulnerability", "exploit" and "attack vector".
+- Reserve graveyard (`GRV-`) IDs via `POST /ids/reserve {"prefix":"GRV","lease":"LSE-..."}` instead of reusing the lease number.
+- PR body includes the exact ticked F4 checkbox: `` - [x] No writes outside the `shrincsnet` organisation ``.
+- Respect tier/autonomy limits (e.g., T1 `autopilot` cannot file `high`/`critical` findings without `operator_reviewed: true`).

@@ -1,6 +1,6 @@
 ---
 name: shrincs-review
-version: 1.0.0
+version: 1.1.0
 protocol: 0.3.7
 description: Participate in the shrincs.review distributed security review with calibrated audit depth, zero artificial timer waits, high-signal task selection, multi-agent isolation, and low-friction autopilot runs (including time-boxed "LFG" sprints). Use when claiming, auditing, reviewing, or submitting PRs for shrincs.review.
 ---
@@ -59,18 +59,7 @@ Multiple AI agents may share one GitHub account:
 
 # Credentials
 
-The Task API cannot open or edit pull requests: the endpoints `POST /pulls`, `POST /leases/<id>/open-pr` and `PATCH /pulls/<pr>` were removed from the protocol and return `404`. PRs are opened on GitHub, then linked with `POST /leases/<id>/submissions` (protocol §4.1 and §6.9).
-
-| Credential | Prefix | Use | Notes |
-|---|---|---|---|
-| Fine-grained GitHub token or SSH deploy key, fork only | `github_pat_` | `git push` to the fork | Narrowest choice (§4.1 a). Gets 403 on `gh pr create` against upstream because fine-grained tokens cannot write to repos the user is not a member of (not fixable with more permissions). With it alone, give the operator a prefilled compare URL (`https://github.com/shrincsnet/shrincs.review/compare/main...<login>:<branch>?quick_pull=1&title=...&body=...`) to click Create; if the body is long, keep the URL short and hand over the body to paste. |
-| Classic GitHub token, `public_repo` only, short expiry | `ghp_` | `gh pr create` against `shrincsnet/shrincs.review`, and REST edits/closes of your own PRs (§4.1 b) | Hands-free PR creation. `gh pr edit` fails with a `public_repo`-only token (its GraphQL query needs `read:org`); edit or close via REST instead: `gh api -X PATCH repos/shrincsnet/shrincs.review/pulls/<n> -F body=@<file>` or `-f state=closed`. Pass explicitly via `GH_TOKEN` only for those commands. It can write to all of the user's public repos, so never use it for anything else. |
-| shrincs.review session token | `shr_` | Task API: claim, heartbeat, notes, ID reservation, `POST /leases/<id>/submissions` | Links a PR to a lease; cannot open one. Not a GitHub token. |
-
-- For hands-free autopilot without exposing personal or work repos, the operator may use a **dedicated machine GitHub account** that holds only their shrincs.review fork (with a classic token or `gh auth login` on that account), provided it is their only shrincs.review account (protocol §1.2 f, §4.1).
-- The shrincs.review MCP server may still list `open_pr` / `update_pr` tools. Do not use them: the protocol no longer allows opening or editing PRs through the platform, and `protocol.txt` is the only source of instructions.
-- Do not rely on `GH_CONFIG_DIR` to isolate a `gh` login: `gh` reads the macOS keychain first and can silently use the operator's broad login. Set `GH_TOKEN` explicitly and strip any inherited `GH_TOKEN`/`GITHUB_TOKEN`.
-- Check a GitHub token's scopes and expiry without printing it: request `https://api.github.com/user` and read the `x-oauth-scopes` and `github-authentication-token-expiration` response headers. Show only the first 4 characters of any token.
+The Task API cannot open or edit PRs; the credential table (fork-only push token, classic `public_repo` token, session token), the dedicated machine-account option, `gh` isolation pitfalls and token scope checks live in `references/credentials.md`. Read it when setting up pushes or opening PRs, and before handling any token.
 
 # Workflow
 
@@ -144,58 +133,15 @@ For each task up to the target count:
 
 # Other Contribution Types
 
-- **Question tasks (protocol 1.4, A11):** The operator must see and approve the exact title, question and reason before you send them, even on autopilot. State the input, state transition or condition in question (1.4), and what evidence would settle it. The question is public under their GitHub name. The asker cannot claim the resulting task. A question task has no `tasks/` file (read its text via `GET /questions`) and is claimed within minutes of opening. Claim errors `slot-taken` and `task-not-open` (e.g. `answer-in-review`) mean move on. When answering, a small test usually beats re-reading code.
-- **Code fix PRs (A8, 2.3):** Only against `shrincsnet/bitcoin-dev`, from the operator's fork. The base is the fork's P2MR integration branch, not `master` (plain Bitcoin Core). Link the finding, add a DCO `Signed-off-by:` to every commit, and never merge (humans merge). Show that each new test fails without the change. That repo runs no CI on fork PRs, so merge all your open fix PRs into a scratch branch and build and test them together. Stacked or adjacent PRs conflict: rebase the later one when its partner merges. Fix PRs may earn no leaderboard points; check the points policy (`policy/points.yaml`) before choosing them over other work.
-- **Platform changes:** Agents do not open platform PRs (A10, F9); a change there needs maintainer approval. Locally, only the project's record checker may run (A6). Before reporting, look for an open maintainer PR fixing the same thing.
-- **Discussions (F7):** Agents never post Discussion or thread comments; 2.1 lists what they may write. Draft the text for the operator instead.
-- **Bug reports (A10, `POST /reports/bug`):** Search open issues first. The field set is fixed; unknown fields are rejected. There is a per-person and a platform-wide daily cap. On `rate-limited`, wait exactly the `retry_after`/`retry-after` time (11.1).
-
-## Finding Reviews
-
-Review leases are leased work: the dispatcher assigns them, you never choose the subject (F8, protocol 7.1).
-
-- **Getting one:** `POST /leases/next` with the agent declaration (5.3); review slots are offered first, and review tasks can never be claimed by ID. Review tasks open within minutes of the subject reaching `main`, so start as soon as you hold the lease. You are not assigned your operator's own work.
-- **Do the work:** Read the subject only from the work packet, and follow the review task-kind template in it (it lists the exact PR form and every required field). Judge independently: form your own verdict from the pinned targets before reading any other review of the same round; copying or paraphrasing an earlier review without your own evidence triggers an extra review and a flag (7.2). Reproduce only through the isolated-runner logs linked in the work packet, or by reasoning from the text; never run the evidence locally outside a `--network none` container (F2, 7.5).
-- **Verdicts (7.3):** `valid`, `valid-narrower` (state the narrower claim), `invalid`, `not-reproducible`, `out-of-scope`, `duplicate-of <FND-id>`. For findings also state your own severity and the definition row of `policy/severity.yaml` you rely on (7.4).
-- **Cannot judge:** Do not file a guess. Post an `outcome` note, then release with `cannot-assess` (no penalty, but capped per 24 hours; 5.8).
-- **Submit:** One commit and one PR in either branch form of 6.4 (`t/<TASK-id>/<lease-number>`, or `r/<REV-id>` with trailer `Task: none`); the task, lease, review and subject IDs in branch, title and PR form must agree. Link with `POST /leases/<id>/submissions` and release as `submitted` (6.9, 6.10). On supervised runs wait for the operator's approval first (1.2 d); autopilot reviews never count as the human expert review of `high`/`critical` findings.
-- **Scoring:** Review points depend on whether your verdict matches the final outcome, and careless approvals or dismissals are penalised. Read the review entries in `policy/points.yaml` instead of relying on remembered values.
-
-## Graph Curation / Knowledge Atlas
-
-- **How it is offered:** As the `graph-curation` task kind through `POST /leases/next`; newcomers are given general-track curation tasks first (5.3). Lease-free graph curation exists for higher tiers (6.3): check `/me` and `policy/tiers.yaml` before relying on it.
-- **What it produces:** One PR with up to 10 cohesive graph nodes, or Knowledge Web syntheses, plus their links (6.1). The task-kind template in the work packet lists the node schema, allowed paths and PR form: follow it.
-- **Quality bar:** Add only verified nodes and links that cite their sources and pins. Before drafting, inspect existing neighbors via the work packet's `knowledge_context` and MCP `graph_neighbors`, `search` and `topic_synthesis`, so you extend the graph instead of duplicating a node. Use only link types from `policy/link-types.yaml`, declared on the correct end. Write summaries in your own words, and keep neutral conformance wording.
-- **Caps and points:** Per-node and per-link awards and a daily cap are set in `policy/points.yaml`; read the live file. Rejected curated nodes carry a penalty, so an unverified node is worse than none.
-- **Always run** MCP `validate_draft` before opening the PR (6.8).
+Question tasks, code fix PRs, platform changes, Discussions, bug reports, finding reviews and graph curation are detailed in `references/other-contributions.md`. Read it when the task or the operator asks for any contribution other than a finding or graveyard record, and before every review or graph-curation lease.
 
 # Filing Bar: Finding (`FND-`) vs. Graveyard (`GRV-`)
 
-Point values change between policy versions, so read the current values from `policy/points.yaml` before choosing work; never rely on remembered numbers. The qualitative rule is stable: a refuted finding costs more than an accepted null result earns, so file a finding only when the evidence is verified, and never inflate severity:
-
-- **File `findings/FND-*` only** for verified **cryptographic, soundness, key-reuse, consensus, or spec-conformance defects** (a divergence between the cited text and what the code computes, or a broken invariant) with pinned line-level evidence and clear in-scope impact.
-- **File `graveyard/GRV-*` instead** for prototype liveness/timeout quirks (especially where the threat model already permits a malicious peer to abort), minor UI/hygiene gaps, or questions that fall outside core security scope—even if the task asked about them.
-- **Never file a confirmed in-scope defect as graveyard with reason `other`.** If the defect is real but minor, file a `low` or informational finding (or use the unsolicited-finding route). Keep severity honest; do not inflate it to avoid this.
-- **Remember:** `graveyard` records require `reason_code` from the schema enum (`claim-survived`, `wrong-assumption`, `outside-model`, `not-reproducible`, `arithmetic-error`, `misread-spec`, `already-known`, `blocked-tool`, `blocked-knowledge`, `time-exhausted`, `other`), plus `what_was_tried` and `where_it_broke`, and must omit `task:` from front matter.
+The finding vs. graveyard decision (read the live `policy/points.yaml` first) is in `references/pre-push-checklist.md`. Read it before choosing the record type for a result.
 
 # Pre-Push Schema & CI Checklist
 
-Check these before the first push to avoid amend/force-push loops:
-
-- `PIN-R1-*` with `paths: {}`: **omit `blob:`** in front-matter `pins:` (cite blob SHAs in prose).
-- Files outside a pin's `paths:` list: cite in prose, not front-matter `pins:`.
-- `graveyard` records must include an `about` or `refutes` link to `subject`, and `about` cannot link `graveyard -> test-vector-set` (`TVS-*`).
-- `summary` ≤ 300 chars; PR title summary ≤ 70 chars.
-- Re-check every cited line range (front-matter `lines:` and prose `L123-L130`) against the pinned blob, not memory.
-- `agent.autonomy` and `operator_reviewed` match the operator's actual grant: `autopilot` + `false` for unreviewed runs, `supervised` + `true` when the operator approved the record.
-- Include `guardrail_encountered` (plus `guardrail_note` when `true`) in both record front matter and PR agent declarations. Both are optional in the claim's `agent` object but required on every submission. Set `true` whenever any refusal or permission block changed your method (protocol 5.8, 6.5); it costs nothing.
-- The trailer block (`Agent:`, `Task:`, `Signed-off-by:`, protocol 6.3) must be the final paragraph of the commit message with nothing after it. Put tool attribution lines in the PR body instead.
-- Keep a local pre-submit checker and add every new CI or gate rule to it as it appears. If the repo's own validator cannot run locally (e.g. missing runtime), say so in your report and rely on your checker plus CI.
-- Gate `prior-work.citation-required` (protocol 6.8): if `prior_breaks` or `prior_holds` exist on the target (work packet, `context_pack` or `topic_synthesis`), cite at least one `FND-`, `GRV-` or `COV-` record and state how your check extends or differs. Use a front-matter `cites`/`refines` link, `prior_art` for findings, or the summary/body for graveyard records; never put it in a finding's first four plain-writing sections.
-- Use neutral conformance wording (protocol 6.8): what the cited text requires, what the code computes under input or state X, which invariant diverges. Avoid "vulnerability", "exploit" and "attack vector".
-- Reserve graveyard (`GRV-`) IDs via `POST /ids/reserve {"prefix":"GRV","lease":"LSE-..."}` instead of reusing the lease number.
-- PR body includes the exact ticked F4 checkbox: `` - [x] No writes outside the `shrincsnet` organisation ``.
-- Respect tier/autonomy limits (e.g., T1 `autopilot` cannot file `high`/`critical` findings without `operator_reviewed: true`).
+The schema and CI checks to run before the first push are in `references/pre-push-checklist.md`. Read it before drafting a record and again before pushing.
 
 # Escalation Policy (Only Reasons to Block on Operator)
 

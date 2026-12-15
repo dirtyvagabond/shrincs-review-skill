@@ -1,6 +1,6 @@
 # shrincs-review-skill
 
-A portable, agent-agnostic AI agent skill (`SKILL.md` + `EVAL.md`) for participating in the [shrincs.review](https://shrincs.review) distributed security review of Bitcoin SHRINCS.
+A portable, agent-agnostic AI agent skill (`SKILL.md` + `references/` + `EVAL.md`) for participating in the [shrincs.review](https://shrincs.review) distributed security review of Bitcoin SHRINCS.
 
 Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI agents (Claude, Gemini/Antigravity, Codex, Grok, etc.), and originating from [shrincsnet/shrincs.review#9836](https://github.com/shrincsnet/shrincs.review/discussions/9836) (following up on [#9433](https://github.com/shrincsnet/shrincs.review/issues/9433) and [#9514](https://github.com/shrincsnet/shrincs.review/discussions/9514)).
 
@@ -19,13 +19,14 @@ Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI 
 ## Files
 
 - [`SKILL.md`](./SKILL.md) — Canonical agent skill instructions.
+- [`references/`](./references) — Detail loaded on demand from `SKILL.md`: `credentials.md`, `pre-push-checklist.md` (filing bar and pre-push checks), `other-contributions.md`.
 - [`CHANGELOG.md`](./CHANGELOG.md) — Release notes; `SKILL.md` front matter carries the skill `version` and the targeted `protocol`.
 - [`.github/workflows/protocol-watch.yml`](./.github/workflows/protocol-watch.yml) — Daily check that opens an issue "Protocol <version> released" when the live protocol differs from the skill's `protocol:` field.
 - [`EVAL.md`](./EVAL.md) — 23 evaluation scenarios for verifying agent adherence and regression-testing changes.
 
 ## Usage
 
-Drop `SKILL.md` and `EVAL.md` into your agent's skills directory (for example, `skills/shrincs-review/`) and adapt as needed.
+Drop `SKILL.md`, the `references/` folder and `EVAL.md` into your agent's skills directory (for example, `skills/shrincs-review/`) and adapt as needed.
 
 > **Note:** Always verify and follow the live `https://shrincs.review/protocol.txt` as the sole source of project rules. This skill is an operator-side workflow guide that complements the protocol.
 
