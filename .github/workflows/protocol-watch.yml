@@ -40,6 +40,13 @@ jobs:
           if [ "$skill" = "$live" ]; then
             exit 0
           fi
+          # Only a newer live protocol needs action. If SKILL.md is ahead of the
+          # live site (updated early, or the site rolled back), note it and stop.
+          newest="$(printf '%s\n%s\n' "$skill" "$live" | sort -V | tail -n 1)"
+          if [ "$newest" != "$live" ]; then
+            echo "::notice::Live protocol $live is older than the skill's $skill; no issue opened."
+            exit 0
+          fi
           title="Protocol $live released"
           if ! existing="$(gh issue list --state open --limit 200 --json title --jq '.[].title')"; then
             echo "::warning::Could not list issues; skipping this run."

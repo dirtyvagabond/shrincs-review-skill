@@ -2,6 +2,11 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.3.1] - 2026-12-15
+
+### Fixed
+- `protocol-watch` opens an issue only when the live protocol is newer than the `protocol:` field in `SKILL.md`. When the skill is ahead of the live site it logs a notice instead of announcing an older version as released.
+
 ## [1.3.0] - 2026-12-15
 
 ### Changed
