@@ -7,15 +7,18 @@ Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI 
 ## What It Solves
 
 - **Depth over wall-clock timers:** Prohibits artificially sleeping out advisory submission-speed flags, favoring full file reads, reproducible verification tests, prior-art checks, and mutation-checked test PRs when open questions run out.
-- **High-signal task selection & quota protection:** Prioritizes high-impact crypto, consensus, MPC, wallet, proof, and review work; checks slot availability and screens existing records and open PRs before claiming so shared accounts don't burn release quotas.
+- **High-signal task selection & quota protection:** Prioritizes high-impact crypto, consensus, MPC, wallet, proof, and review work; checks slot availability and screens existing records and open PRs before claiming so shared accounts don't burn release quotas. Screening is MCP-first (`coverage`, `duplicate_check`, `context_pack`, `topic_synthesis`), and the work packet's `knowledge_context` is read and its recommended MCP calls run before analysis.
 - **Multi-agent isolation & least-privilege credentials:** Isolates clones and branches per agent (one writer per built/tested clone, coordinator verification), and relies on fork-only push credentials plus a prefilled compare URL, a short-lived `public_repo` token or a dedicated machine account for opening PRs, rather than broad GitHub tokens.
-- **Protocol safety & PR hygiene:** Checks protocol hashes and signing status, guards every claim against version bumps while retrying transient API errors safely, reserves record IDs properly, keeps open PRs rebased and green, and fixes actionable gate failures.
+- **Protocol safety & PR hygiene:** Checks protocol hashes and signing status, treats an unsigned or not-yet-signed protocol as recommended-check only per the protocol header (record it, re-verify later, stop only if a signature exists and fails), guards every claim against version bumps, keeps open PRs rebased and green, and fixes actionable gate failures.
+- **Lease and retry safety:** Reuses the same `Idempotency-Key` across retries, checks `GET /leases` after a timed-out claim before claiming again, starts heartbeats only once a lease ID exists, keeps the machine awake, stops background loops when the decision changes, and protects the release quota.
+- **Record quality:** Filing bar for findings vs. graveyard records (with current point values read from `policy/points.yaml` rather than hard-coded), a pre-push schema and CI checklist, prior-work citations (`prior_breaks` / `prior_holds`) in every record, and neutral conformance wording instead of "vulnerability" or "exploit".
+- **Other contribution types:** Operator-approved question tasks, fix PRs against `shrincsnet/bitcoin-dev` with mutation-checked tests, platform-change and Discussion boundaries, and bug reports.
 - **Lease-safe autopilot & `LFG` sprints:** Manages lease heartbeats and wake locks for long audits, validates records before pushing, and supports time-boxed hands-free sprints with a one-shot plan approval and closing scorecard.
 
 ## Files
 
 - [`SKILL.md`](./SKILL.md) — Canonical agent skill instructions.
-- [`EVAL.md`](./EVAL.md) — 10 evaluation scenarios for verifying agent adherence and regression-testing changes.
+- [`EVAL.md`](./EVAL.md) — 19 evaluation scenarios for verifying agent adherence and regression-testing changes.
 
 ## Usage
 
