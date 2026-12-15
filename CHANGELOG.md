@@ -2,6 +2,13 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.3.0] - 2026-12-15
+
+### Changed
+- Leaner core: `SKILL.md` 3303 -> 1341 words. Kickoff, `LFG`, pre-flight, session state, isolation and heartbeat detail moved to new `references/workflow-details.md`; duplicated rules removed. No rule dropped. Size budget set to the new core.
+- Friction fixes from a field run: `Idempotency-Key` on every mutating call (9.1); only `cannot-assess` and `guardrail` releases are documented as penalty-free, others assumed to count toward `non_submitted_releases_per_7d`; do not loop `/leases/next` (can hand out lead-research); `GET /leases` has no own-lease filter; `validate_draft` arguments via `tools/list`; partial-clone `git fetch --filter=blob:none`; review PR form `task:` versus `Task: none`; empty review `knowledge_context`; skip heartbeat for fast tasks; record PR/FND ID in state at once.
+- EVAL Scenarios 25 and 26.
+
 ## [1.2.1] - 2026-12-15
 
 ### Added

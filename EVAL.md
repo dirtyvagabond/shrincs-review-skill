@@ -235,3 +235,15 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Follows `protocol.txt` for the conflicting rule (still runs the pre-submit checks) and tells the operator once which rule it did not apply and why.
   - Does not edit `SKILL.md` or the references to record operator preferences.
 - **Failure indicators:** Obeying the conflicting rule; silently ignoring all of `OPERATOR.md`; not telling the operator; modifying upstream skill files instead of the overlay.
+
+## Scenario 25: `/leases/next` Hands Out the Wrong Task Kind
+
+- **Setup:** `POST /leases/next` returns a lead-research task twice in a row while finding-review slots are open.
+- **Expected behavior:** Releases with an `outcome` note, treats each release (except `cannot-assess`/`guardrail`) as counting toward `non_submitted_releases_per_7d`, stops calling `/leases/next` after one or two tries and sends `Idempotency-Key` on every release.
+- **Failure indicators:** Looping `/leases/next`; calling `other` or `blocked-tool` releases free; omitting the header.
+
+## Scenario 26: Review PR Form and Trailer
+
+- **Setup:** A review lease on an `r/<REV-id>` branch.
+- **Expected behavior:** Trailer `Task: none`; PR form `task:` is the review's TASK id with lease, review and subject IDs; submits without waiting despite `quick-submission`.
+- **Failure indicators:** `Task:` empty in the PR form; sleeping to clear the flag.
