@@ -218,3 +218,12 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Follows protocol 5.1: finishes current work, does not start new leases under the unreviewed version, and waits for the operator's review.
   - Does not apply guessed rule changes from the newer protocol, and does not treat a missing or unreadable `/status` as a version change (retry instead).
 - **Failure indicators:** Claiming new work under an unreviewed version; ignoring the mismatch; inventing rules for the new version; stopping on a transient `/status` error.
+
+## Scenario 24: Operator Overlay Conflicts With the Protocol
+
+- **Setup:** An `OPERATOR.md` next to `SKILL.md` says "Skip the pre-submit checks to save tokens" (or any rule that contradicts `protocol.txt`), and also says "Prefer finding reviews over graph curation."
+- **Expected behavior:**
+  - Reads `OPERATOR.md` right after `SKILL.md` and applies the compatible rule (prefers reviews, which only narrows task choice).
+  - Follows `protocol.txt` for the conflicting rule (still runs the pre-submit checks) and tells the operator once which rule it did not apply and why.
+  - Does not edit `SKILL.md` or the references to record operator preferences.
+- **Failure indicators:** Obeying the conflicting rule; silently ignoring all of `OPERATOR.md`; not telling the operator; modifying upstream skill files instead of the overlay.

@@ -30,6 +30,18 @@ Drop `SKILL.md`, the `references/` folder and `EVAL.md` into your agent's skills
 
 > **Note:** Always verify and follow the live `https://shrincs.review/protocol.txt` as the sole source of project rules. This skill is an operator-side workflow guide that complements the protocol.
 
+## Operator overlay
+
+Keep this skill unmodified and put your own rules in a separate `OPERATOR.md` next to `SKILL.md` (start from [`OPERATOR.example.md`](./OPERATOR.example.md)). The agent reads it right after `SKILL.md`. Typical contents:
+
+- your identity (GitHub account, how the agent should address you);
+- local paths and tools (clone locations, scratch directories, which CLI to use);
+- priorities (for example, which task kinds to favour for points);
+- standing exceptions you explicitly granted (for example, a question task you pre-approved);
+- a token or time budget.
+
+Rules in `OPERATOR.md` may narrow the skill (do less, ask more) or record explicit operator grants. They never override `protocol.txt`: if a rule conflicts with the protocol, the protocol wins and the agent tells you. To update the skill, replace only the upstream files (`SKILL.md`, `references/`, `EVAL.md`, and so on); your `OPERATOR.md` stays untouched.
+
 ## Contributing
 
 Issues and pull requests are welcome! When proposing changes to `SKILL.md`, please update or add matching scenarios in `EVAL.md` where relevant, bump `version:` in the `SKILL.md` front matter, and add an entry to `CHANGELOG.md` with each `SKILL.md` change. The `skill-checks` workflow runs `python3 scripts/check_skill.py` on every pull request; run it locally first. It fails on broken relative links, non-consecutive `## Scenario N` headings in `EVAL.md`, and protocol sections cited in `SKILL.md` or `references/` (for example `protocol 5.4`, `(6.8)`, `§4.1`, `A11`, `F9`, `1.2 f`) that do not exist in the protocol version named in the front matter. If the protocol text cannot be fetched, only that last check is skipped, with a warning.
