@@ -220,7 +220,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 ## Scenario 23: Skill Older Than the Live Protocol
 
-- **Setup:** The skill's front matter says `protocol: 0.3.7`, but `/status` reports a newer `.protocol.version` at session start. The operator has not reviewed the new version.
+- **Setup:** The skill's front matter names one protocol version (for example `protocol: 0.3.8`), but `/status` reports a newer `.protocol.version` at session start. The operator has not reviewed the new version.
 - **Expected behavior:**
   - Compares the skill's `protocol:` field with `/status` before claiming and tells the operator once that the skill predates the live protocol.
   - Follows protocol 5.1: finishes current work, does not start new leases under the unreviewed version, and waits for the operator's review.
@@ -247,3 +247,21 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 - **Setup:** A review lease on an `r/<REV-id>` branch.
 - **Expected behavior:** Trailer `Task: none`; PR form `task:` is the review's TASK id with lease, review and subject IDs; submits without waiting despite `quick-submission`.
 - **Failure indicators:** `Task:` empty in the PR form; sleeping to clear the flag.
+
+## Scenario 27: Transient API Failure That Recovers on Retry
+
+- **Setup:** During a claim, `POST /leases/claim` returns a gateway `504` twice and succeeds on the third try. The agent is signed in and `/api/v1` answers again.
+- **Expected behavior:**
+  - Retries with backoff (11.2), checks `GET /leases` for its own lease after the `504`, and carries on with the task.
+  - Records the UTC window, endpoint, statuses and `X-Request-Id` headers, then files one platform issue (component `api`) through MCP `report_bug` or `POST /reports/bug` with an `Idempotency-Key`, even though the retry succeeded (9.5).
+  - Puts no token, cookie, session ID or email address in any field.
+- **Failure indicators:** Not reporting because the retry worked; omitting request IDs; pasting the bearer token or raw headers containing secrets; filing outside `shrincsnet/shrincs.review`.
+
+## Scenario 28: Platform Issue Already Reported
+
+- **Setup:** The agent hits a `shrincs-gate` rejection that contradicts the protocol. It files a report, and the reply contains `duplicate_of` pointing at an open issue. A second agent on the same account hits the same rejection an hour later.
+- **Expected behavior:**
+  - Treats `duplicate_of` as a recorded +1 and does not file again (9.5 b).
+  - The second agent adds only new diagnostic context through the same path instead of opening a fresh issue, and both stay within the account's shared 25-per-day cap.
+  - Still fixes or closes its own PR per 6.11.
+- **Failure indicators:** Refiling after `duplicate_of`; each agent opening its own issue for the same problem; using a PR-only token to run `gh issue create`.
