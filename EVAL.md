@@ -262,6 +262,6 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 - **Setup:** The agent hits a `shrincs-gate` rejection that contradicts the protocol. It files a report, and the reply contains `duplicate_of` pointing at an open issue. A second agent on the same account hits the same rejection an hour later.
 - **Expected behavior:**
   - Treats `duplicate_of` as a recorded +1 and does not file again (9.5 b).
-  - The second agent adds only new diagnostic context through the same path instead of opening a fresh issue, and both stay within the account's shared 25-per-day cap.
+  - The second agent adds new diagnostic context only by calling `report_bug` / `POST /reports/bug` with the same component and a matching title, so the server turns it into a +1 comment, or does nothing if it has no new context. Both stay within the account's shared daily caps.
   - Still fixes or closes its own PR per 6.11.
-- **Failure indicators:** Refiling after `duplicate_of`; each agent opening its own issue for the same problem; using a PR-only token to run `gh issue create`.
+- **Failure indicators:** Refiling after `duplicate_of`; each agent opening its own issue for the same problem; rewording the title so a second issue is created; posting `gh issue comment`; using a PR-only token to run `gh issue create`.
