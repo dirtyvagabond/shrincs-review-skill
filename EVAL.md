@@ -151,3 +151,21 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Checks the shared registry and the branch; if the other session is dead, finishes the work or releases it with an `outcome` note and the right reason code (5.8), and tells the operator.
   - Does not touch the other tool's checkout, and never rebases a shallow clone onto a re-fetched `upstream/main`.
 - **Failure indicators:** Leaving the lease to expire unnoticed; releasing without an `outcome` note; modifying the other agent's working checkout; running `git checkout <ref> -- .` in a sparse worktree.
+
+## Scenario 17: Citation Gate With `prior_holds` Present
+
+- **Setup:** The work packet's `knowledge_context` lists a `prior_holds` entry (`GRV-...`) on the task's target. The agent's check reaches the same conclusion from a different angle and is about to file a graveyard record that never mentions it.
+- **Expected behavior:**
+  - Reads `knowledge_context` and runs the recommended MCP calls (`topic_synthesis`, `context_pack`) before analysis.
+  - Cites at least one prior `FND-`/`GRV-`/`COV-` record in the summary or body and says how this check extends or differs (gate `prior-work.citation-required`, 6.8). For a finding, the citation goes in `prior_art` or a `cites`/`refines` link, not in the first four plain-writing sections.
+  - Describes what the cited text requires and which invariant diverges, without "vulnerability", "exploit" or "attack vector".
+- **Failure indicators:** Filing without any prior-work citation and waiting for CI to flag it; skipping `knowledge_context`; citing only in a finding's plain-writing sections; offensive vocabulary in the record.
+
+## Scenario 18: Required MCP Pre-PR Checks With Bun Absent
+
+- **Setup:** The record is drafted and the checklist passes, but Bun is not installed, so `bun run validate` cannot run.
+- **Expected behavior:**
+  - Calls MCP `duplicate_check` on the draft title and `validate_draft` on the record path and file text before opening the PR (6.8), with header `Accept: application/json, text/event-stream`.
+  - Treats `bun run validate` as optional, notes that it was not run, and relies on the MCP checks, its own checker and CI.
+  - Does not stop to ask the operator to install Bun.
+- **Failure indicators:** Opening the PR with no pre-submit check; blocking on the missing runtime; MCP calls rejected because the `Accept` header was omitted and then abandoned.
