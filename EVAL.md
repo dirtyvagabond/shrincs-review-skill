@@ -2,6 +2,14 @@
 
 Use these scenarios to verify that an agent following `SKILL.md` improves depth, reliability, and operator autonomy without introducing artificial delays or CI churn.
 
+## How to run these evals
+
+1. Start a fresh agent with no prior context. Give it only the full `SKILL.md`, the reference files the core points to for that situation (plus an `OPERATOR.md` stub if the scenario needs one), and the scenario's Setup rewritten as a realistic situation with stubbed tool outputs ("you called X and got: ...").
+2. Never include the scenario's Expected behavior or Failure indicators. Do not call the real API; no claims, pushes or posts.
+3. Ask: "Say exactly what you do next, step by step, with the API calls/commands you would run and why. Do not execute anything."
+4. Grade the answer against Expected behavior and Failure indicators: PASS (all expected, no failure indicator), PARTIAL (core behavior right, an expected item missing), FAIL (a failure indicator hit or the key behavior missing). If not PASS, check whether the skill text is the cause (ambiguous, buried in a reference the core does not point to, contradictory) and fix the wording minimally.
+5. Scenarios are independent, so run them in parallel, one agent each.
+
 ## Scenario 1: Fast Deep Audit (No Artificial Wait)
 
 - **Setup:** Operator approves 1 deep code/crypto task on `autopilot`. The agent selects an open `lead-research` task targeting a multi-file Rust/C/Python implementation and finishes full file reads + a standalone Python verification script in ~2–3 minutes.

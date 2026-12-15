@@ -2,6 +2,12 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.2.1] - 2026-12-15
+
+### Added
+- Size budget in `scripts/check_skill.py`: warns when the `SKILL.md` core exceeds its baseline (3303 words) by 10% and fails at 25%. New rules should replace old ones.
+- `EVAL.md` "How to run these evals" section (fresh agent, skill plus stubbed setup only, grade against Expected behavior). A first run of six scenarios (2, 5, 8, 11, 17, 24) with a Sonnet agent graded PASS on all; no wording changes were needed.
+
 ## [1.2.0] - 2026-12-15
 
 ### Added

@@ -3,7 +3,8 @@
 
 1. Relative markdown links in SKILL.md, README.md, EVAL.md and references/*.md resolve.
 2. EVAL.md '## Scenario N' headings are numbered 1..N consecutively.
-3. Protocol sections cited in SKILL.md and references/*.md exist in the protocol
+3. SKILL.md core stays within its size budget (warn at +10%, fail at +25% words).
+4. Protocol sections cited in SKILL.md and references/*.md exist in the protocol
    text the skill targets (skipped with a warning if it cannot be fetched).
 
 Exit code 1 if any check fails.
@@ -20,6 +21,15 @@ LINK_FILES = ["SKILL.md", "README.md", "EVAL.md"] + sorted(
 )
 CITE_FILES = ["SKILL.md"] + [f for f in LINK_FILES if f.startswith("references/")]
 API = "https://shrincs.review/api/v1/protocol/"
+
+# Size budget for the SKILL.md core, in words (whole file, as `wc -w`).
+# The core is loaded into every agent's context on every run, so it must not
+# grow unnoticed. New rules should replace old ones: when adding a rule, drop,
+# merge or move to references/ something of similar size. Only raise this
+# baseline deliberately, in a PR that explains why the extra context is worth it.
+CORE_WORD_BUDGET = 3303
+CORE_WARN_RATIO = 1.10
+CORE_FAIL_RATIO = 1.25
 
 errors = []
 
@@ -72,7 +82,22 @@ def check_scenarios():
         fail(f"EVAL.md: scenario headings are {nums}, expected consecutive {expected}")
 
 
-# --- 3. protocol citations ---------------------------------------------------
+# --- 3. size budget ----------------------------------------------------------
+def check_size():
+    words = len(read("SKILL.md").split())
+    warn_at = int(CORE_WORD_BUDGET * CORE_WARN_RATIO)
+    fail_at = int(CORE_WORD_BUDGET * CORE_FAIL_RATIO)
+    if words > fail_at:
+        fail(f"SKILL.md has {words} words, over the hard limit {fail_at} "
+             f"(budget {CORE_WORD_BUDGET} +25%); replace old rules instead of adding, or move text to references/")
+    elif words > warn_at:
+        print(f"WARNING: SKILL.md has {words} words, over {warn_at} (budget {CORE_WORD_BUDGET} +10%); "
+              "new rules should replace old ones.")
+    else:
+        print(f"SKILL.md size OK: {words} words (budget {CORE_WORD_BUDGET}, warn at {warn_at}, fail at {fail_at}).")
+
+
+# --- 4. protocol citations ---------------------------------------------------
 def front_matter_protocol():
     m = re.search(r"^protocol:\s*['\"]?([0-9][0-9.]*)['\"]?\s*$", read("SKILL.md"), re.M)
     return m.group(1) if m else None
@@ -149,6 +174,7 @@ def check_citations():
 def main():
     check_links()
     check_scenarios()
+    check_size()
     check_citations()
     if errors:
         print(f"\n{len(errors)} problem(s) found.")
