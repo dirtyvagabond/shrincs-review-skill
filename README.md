@@ -12,13 +12,13 @@ Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI 
 - **Protocol safety & PR hygiene:** Checks protocol hashes and signing status, treats an unsigned or not-yet-signed protocol as recommended-check only per the protocol header (record it, re-verify later, stop only if a signature exists and fails), guards every claim against version bumps, keeps open PRs rebased and green, and fixes actionable gate failures.
 - **Lease and retry safety:** Reuses the same `Idempotency-Key` across retries, checks `GET /leases` after a timed-out claim before claiming again, starts heartbeats only once a lease ID exists, keeps the machine awake, stops background loops when the decision changes, and protects the release quota.
 - **Record quality:** Filing bar for findings vs. graveyard records (with current point values read from `policy/points.yaml` rather than hard-coded), a pre-push schema and CI checklist, prior-work citations (`prior_breaks` / `prior_holds`) in every record, and neutral conformance wording instead of "vulnerability" or "exploit".
-- **Other contribution types:** Operator-approved question tasks, fix PRs against `shrincsnet/bitcoin-dev` with mutation-checked tests, platform-change and Discussion boundaries, and bug reports.
+- **Other contribution types:** Finding reviews (independent verdicts, release rules), graph curation with duplicate checks, operator-approved question tasks, fix PRs against `shrincsnet/bitcoin-dev` with mutation-checked tests, platform-change and Discussion boundaries, and bug reports.
 - **Lease-safe autopilot & `LFG` sprints:** Manages lease heartbeats and wake locks for long audits, validates records before pushing, and supports time-boxed hands-free sprints with a one-shot plan approval and closing scorecard.
 
 ## Files
 
 - [`SKILL.md`](./SKILL.md) — Canonical agent skill instructions.
-- [`EVAL.md`](./EVAL.md) — 19 evaluation scenarios for verifying agent adherence and regression-testing changes.
+- [`EVAL.md`](./EVAL.md) — 21 evaluation scenarios for verifying agent adherence and regression-testing changes.
 
 ## Usage
 
