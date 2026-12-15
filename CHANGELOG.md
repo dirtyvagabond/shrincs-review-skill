@@ -2,6 +2,11 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.3.2] - 2026-12-15
+
+### Fixed
+- `guardrail_encountered` rule in `references/pre-push-checklist.md` now follows protocol 6.5 and 5.8: report a cyber/safety guardrail, model refusal or safety restriction, with a `guardrail_note` saying what triggered it and what it constrained. Ordinary operator permission prompts, missing credentials, rate limits and tool errors are not guardrails. The previous wording ("any refusal or permission block") over-reported them.
+
 ## [1.3.1] - 2026-12-15
 
 ### Fixed
