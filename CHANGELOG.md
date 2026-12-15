@@ -2,6 +2,19 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.4.0] - 2026-12-15
+
+### Changed
+- Targets protocol `0.3.8` (front matter `protocol:`).
+
+### Added
+- Liberal platform-issue filing (protocol 1.2 i, A10, 9.5, 11.2, 5.8, 6.11): a short rule in `SKILL.md`'s execute loop, and a new "Platform Issues" section in `references/other-contributions.md` covering what to report, the field schema, the primary path (MCP `report_bug` or `POST /reports/bug`, `duplicate_of` means +1 recorded), the operator-assisted fallback (`form_url`), the 25-per-person-per-day cap shared across agents, and the rule that a PR-only token is not used for `gh issue create`.
+- Sandbox egress note (3.1) in the pre-flight of `references/workflow-details.md`.
+- `EVAL.md` Scenarios 27 (transient API failure still reported) and 28 (already-reported issue, `duplicate_of`).
+
+### Fixed
+- `EVAL.md` Scenario 23 no longer hardcodes a protocol version; README scenario count corrected (28).
+
 ## [1.3.2] - 2026-12-15
 
 ### Fixed

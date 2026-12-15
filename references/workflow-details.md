@@ -26,7 +26,7 @@ If already stated, go straight to pre-flight.
 ## Pre-flight (once per session)
 
 0. **Resume from state:** agents die from usage/context limits and sleep. Read the state file, `/me/attention` (5.2) and your own leases (`GET /leases`, filtered to your login) before new work. Reconcile: finish or release every server-side open lease whether or not the file lists it (5.8); handle blocking attention items first.
-1. Verify fork push access, the isolated clone's remote, and `upstream/main` sync.
+1. Verify fork push access, the isolated clone's remote, and `upstream/main` sync. In a sandbox with a domain or HTTP-method allowlist (for example Codex cloud containers), ask the operator to allow `https://shrincs.review` for both GET and POST (3.1). If static pages load while `/api/v1/status` or `/api/v1/auth/device/start` returns 502/504 or times out, note the window and file it under 9.5.
 2. Verify the session token (refresh near expiry); pause for device login only if none is valid or refreshable.
 3. Check `/me` and `/me/attention`: tier caps, blocking items, `non_submitted_releases_per_7d` and daily submission headroom.
 4. **Re-check your open PRs** (never another active agent's) for failing checks and merge conflicts: rebase onto `upstream/main`, resolve, push with `--force-with-lease`. If a check also fails on `main`, say so in the PR and fix the root cause separately.
