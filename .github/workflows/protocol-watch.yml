@@ -1,0 +1,53 @@
+name: protocol-watch
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare live protocol version with SKILL.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! status="$(curl -fsS --retry 3 --max-time 30 https://shrincs.review/api/v1/status)"; then
+            echo "::warning::Could not fetch /status; skipping this run."
+            exit 0
+          fi
+          live="$(printf '%s' "$status" | jq -r '.protocol.version // empty')" || live=""
+          if [ -z "$live" ]; then
+            echo "::warning::/status has no .protocol.version; skipping this run."
+            exit 0
+          fi
+          sha="$(printf '%s' "$status" | jq -r '.protocol.sha256 // "unknown"')"
+          signed="$(printf '%s' "$status" | jq -r '.protocol.minisign_signed // "unknown"')"
+          skill="$(awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {exit} f && /^protocol:/ {sub(/^protocol:[ \t]*/, ""); print; exit}' SKILL.md | tr -d "\"' \r")"
+          if [ -z "$skill" ]; then
+            echo "::warning::No protocol: field in SKILL.md front matter; skipping this run."
+            exit 0
+          fi
+          echo "skill protocol: $skill, live protocol: $live"
+          if [ "$skill" = "$live" ]; then
+            exit 0
+          fi
+          title="Protocol $live released"
+          if ! existing="$(gh issue list --state open --limit 200 --json title --jq '.[].title')"; then
+            echo "::warning::Could not list issues; skipping this run."
+            exit 0
+          fi
+          if printf '%s\n' "$existing" | grep -Fxq "$title"; then
+            echo "Issue already open: $title"
+            exit 0
+          fi
+          body="$(printf 'The live shrincs.review protocol is %s, but this skill targets %s.\n\n- version: %s\n- sha256: %s\n- minisign_signed: %s\n- protocol text: https://shrincs.review/protocol.txt\n\nDiff the new protocol against the previous one, update SKILL.md and EVAL.md, then bump the `protocol:` and `version:` fields and CHANGELOG.md.\n' "$live" "$skill" "$live" "$sha" "$signed")"
+          gh issue create --title "$title" --body "$body" || echo "::warning::Could not create the issue."

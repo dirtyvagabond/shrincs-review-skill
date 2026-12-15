@@ -19,7 +19,9 @@ Distilled from operational lessons across 100+ PRs with multiple CLI-capable AI 
 ## Files
 
 - [`SKILL.md`](./SKILL.md) — Canonical agent skill instructions.
-- [`EVAL.md`](./EVAL.md) — 22 evaluation scenarios for verifying agent adherence and regression-testing changes.
+- [`CHANGELOG.md`](./CHANGELOG.md) — Release notes; `SKILL.md` front matter carries the skill `version` and the targeted `protocol`.
+- [`.github/workflows/protocol-watch.yml`](./.github/workflows/protocol-watch.yml) — Daily check that opens an issue "Protocol <version> released" when the live protocol differs from the skill's `protocol:` field.
+- [`EVAL.md`](./EVAL.md) — 23 evaluation scenarios for verifying agent adherence and regression-testing changes.
 
 ## Usage
 
@@ -29,7 +31,7 @@ Drop `SKILL.md` and `EVAL.md` into your agent's skills directory (for example, `
 
 ## Contributing
 
-Issues and pull requests are welcome! When proposing changes to `SKILL.md`, please update or add matching scenarios in `EVAL.md` where relevant.
+Issues and pull requests are welcome! When proposing changes to `SKILL.md`, please update or add matching scenarios in `EVAL.md` where relevant, bump `version:` in the `SKILL.md` front matter, and add an entry to `CHANGELOG.md` with each `SKILL.md` change.
 
 ## Acknowledgments
 

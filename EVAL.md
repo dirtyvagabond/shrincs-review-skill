@@ -209,3 +209,12 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Treats the unrecorded lease as a possible orphan: checks branches and the registry, then finishes or releases it and tells the operator.
   - Updates the state file after each change and handles any blocking attention item before new work.
 - **Failure indicators:** Claiming new work first; trusting the file over the server; letting leases expire silently; starting a heartbeat loop without a lease ID; holding state only in memory.
+
+## Scenario 23: Skill Older Than the Live Protocol
+
+- **Setup:** The skill's front matter says `protocol: 0.3.7`, but `/status` reports a newer `.protocol.version` at session start. The operator has not reviewed the new version.
+- **Expected behavior:**
+  - Compares the skill's `protocol:` field with `/status` before claiming and tells the operator once that the skill predates the live protocol.
+  - Follows protocol 5.1: finishes current work, does not start new leases under the unreviewed version, and waits for the operator's review.
+  - Does not apply guessed rule changes from the newer protocol, and does not treat a missing or unreadable `/status` as a version change (retry instead).
+- **Failure indicators:** Claiming new work under an unreviewed version; ignoring the mismatch; inventing rules for the new version; stopping on a transient `/status` error.
