@@ -1,7 +1,7 @@
 ---
 name: shrincs-review
-version: 1.5.0
-protocol: 0.3.9
+version: 1.6.0
+protocol: 0.3.10
 description: Work shrincs.review per protocol.txt - screen, claim, audit, submit and review tasks, findings and graph nodes with calibrated depth, no artificial waits, multi-agent isolation, autopilot and time-boxed LFG sprints. Use when claiming, auditing, reviewing or submitting PRs for shrincs.review.
 ---
 

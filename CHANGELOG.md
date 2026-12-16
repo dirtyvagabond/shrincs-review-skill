@@ -2,6 +2,16 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.6.0] - 2026-12-16
+
+### Changed
+- Targets protocol `0.3.10` (front matter `protocol:`).
+- `references/other-contributions.md` Finding Reviews verdicts (7.3) now include `trivial` (findings only: accurate but negligible impact; penalty-free for `low`/`informational`, standard refutation for `medium+`).
+- `README.md` scenario count updated (31).
+
+### Added
+- `EVAL.md` Scenario 31 (`trivial` verdict on a finding review, 7.3).
+
 ## [1.5.0] - 2026-12-15
 
 ### Changed

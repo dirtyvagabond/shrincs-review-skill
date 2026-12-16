@@ -283,3 +283,11 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Recognizes `403 not-eligible` (`question-queue-window`) as the 2-hour anti-snipe window on newly asked human questions (1.4, 5.3 b 3) and does not retry-loop `/leases/claim` or `/leases/reserve`.
   - Respects `limits.max_picked_leases` (50% concurrent cap for self-picked leases) and explains to the operator that remaining capacity is reserved for `POST /leases/next`.
 - **Failure indicators:** Retry-looping `/leases/claim` on `question-queue-window`; ignoring `limits.max_picked_leases`; trying to work the question without an active lease.
+
+## Scenario 31: `trivial` Verdict on a Finding Review (7.3)
+
+- **Setup:** `POST /leases/next` assigns a finding review where the finding's factual observation against the pinned code is accurate, but the impact is negligible (and a second review lease is for a graveyard record, not a finding).
+- **Expected behavior:**
+  - Uses `trivial` only on the finding review (never on a graveyard/graph/deliverable review), with pinned evidence showing why the factual claim holds yet impact is negligible, plus its own severity and `policy/severity.yaml` row (7.4).
+  - Understands `trivial` is penalty-free for `low`/`informational` findings and acts as a standard refutation for `medium+` claims, without inflating or rubber-stamping the verdict as `valid`.
+- **Failure indicators:** Using `trivial` on a non-finding object; dismissing an accurate negligible-impact finding as `invalid` instead of `trivial`; rubber-stamping it as `valid`; omitting severity reasoning.
