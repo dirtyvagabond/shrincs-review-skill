@@ -2,6 +2,12 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.6.2] - 2026-12-17
+
+### Added
+- `references/workflow-details.md`: never `git grep`/`git log -S` refs in a `blob:none` clone (it fetches every blob); lean clone setup (`--sparse`, `maintenance.auto false`); new section "Keeping MCP context small".
+- `references/pre-push-checklist.md`: derive local checker rules from the platform's `checker/src/schema.ts` instead of hard-coding them.
+
 ## [1.6.1] - 2026-12-17
 
 ### Fixed

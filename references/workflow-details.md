@@ -66,8 +66,16 @@ On resume the file is a hint and the server is the truth: leases on `GET /leases
 - Fork remote over SSH (avoid interactive HTTPS prompts); local `user.name`/`user.email` set to the operator's GitHub no-reply identity.
 - Scripts, task caches and `chmod 600` session files live in the agent's own scratch directory.
 - Git traps in shallow, sparse or partial clones:
+  - Never run `git grep`, `git log -S/-G` or wide diffs against a ref in a `blob:none` clone: each lazily fetches every blob it touches (one clone grew to 60 GB and filled the disk). Read single files with `git show <ref>:<path>`; search with MCP `search`, `GET /tasks/search` or `gh search code`.
+  - Set the platform clone up lean: `git clone --filter=blob:none --sparse`, then `git config maintenance.auto false` (background maintenance runs pile up on a huge repo).
   - In a partial clone use `git fetch --filter=blob:none upstream main`; a plain fetch can fail with "did not send all necessary objects".
   - Never rebase onto a re-fetched shallow `upstream/main` (unrelated histories). With no own commit yet, use `git reset --soft`.
   - Never run `git checkout <ref> -- .` in a sparse worktree; read files with `git show <ref>:<path>`.
   - Reserve the record ID before setting the sparse-checkout pattern.
   - With no remote-tracking ref, push with `--force-with-lease=<branch>:<sha>`.
+
+## Keeping MCP context small
+
+- Connect only the MCP servers a task needs: the shrincs.review MCP (`POST /api/v1/mcp`) by default; the SHRINCSNET network MCP (`mcp.shrincsnet.com`) only for tasks about that network. Use deferred tool loading or tool search where the client supports it.
+- Large results (`context_pack`, `topic_synthesis`, `search`) cost more than tool definitions. Keep only the fields you need (e.g. `jq`), or read them in a subagent and pass on a summary.
+- Read source with local git (`git show <ref>:<path>`) rather than MCP `get`.
