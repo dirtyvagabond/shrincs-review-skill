@@ -2,6 +2,11 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.6.1] - 2026-12-17
+
+### Fixed
+- `references/pre-push-checklist.md`: graveyard `task:` is optional (with `lease:` and `promoted_to_finding:`), not forbidden; every record needs `license: "MIT"`. Both per the platform's `checker/src/schema.ts`.
+
 ## [1.6.0] - 2026-12-16
 
 ### Changed
