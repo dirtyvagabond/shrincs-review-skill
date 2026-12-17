@@ -2,6 +2,16 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.6.3] - 2026-12-17
+
+### Fixed
+- Pre-claim screening no longer says to "search record bodies": under 5.3 b's atomic gate, screen only with read-only API/MCP calls and read prior art after the lease is active (also avoids `git grep` on partial clones).
+- "Answered on `main`: skip before claiming" now applies to self-picked tasks only; `/leases/next` tasks get an `outcome` note and a release.
+- `references/workflow-details.md`: HTTPS with the `gh` credential helper as an alternative where SSH host keys are not set up.
+
+### Changed
+- Leaner core (1,448 → 1,366 words): MCP tool list points to `tools/list`; platform-issue and PR-opening detail point to their references; shorter 409 and escalation wording. Size budget re-based to the new core.
+
 ## [1.6.2] - 2026-12-17
 
 ### Added
