@@ -2,6 +2,19 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.6.5] - 2026-12-17
+
+### Fixed
+- Claim guard (5.1, 5.3): do not lease while `/status` `.mode` is `paused` or `degraded-no-leases` or the task's kind is in `.pauses`; on `no-work` stop or wait instead of looping. The guard only checked the protocol version.
+- `references/workflow-details.md` coordinator/worker: declare subagents in the agent declaration's `subagents` list (5.3, 6.5).
+- `references/pre-push-checklist.md`: `operator_reviewed`/`guardrail_encountered` are JSON booleans in front matter and `yes`/`no` on the PR form (6.5).
+
+### Changed
+- Front-matter `description` cut from about 50 to about 25 words; it is loaded into every session's skill list.
+
+### Added
+- `EVAL.md` Scenarios 34 (platform paused or out of work) and 35 (work split across subagents); `README.md` scenario count 35.
+
 ## [1.6.4] - 2026-12-17
 
 ### Fixed

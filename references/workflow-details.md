@@ -62,7 +62,7 @@ On resume the file is a hint and the server is the truth: leases on `GET /leases
 
 - Use an isolated clone or worktree per agent session; at most one writing agent per clone that is built or tested; never modify or inspect another agent's checkout.
 - Several agent tools may share one account: keep a shared registry (file outside the clones) of leases and branches per tool. An unknown lease held by your account may be orphaned by a dead session: finish or release it per 5.8.
-- Coordinator/worker: hand self-contained tasks to cheaper models with complete briefs; the coordinator verifies PR state and any risky diff before reporting.
+- Coordinator/worker: hand self-contained tasks to cheaper models with complete briefs; the coordinator verifies PR state and any risky diff before reporting. Declare every model that did part of the work in the agent declaration's `subagents` list (at most 8; `model`, optional `tool` and `role`; 5.3, 6.5), in the claim, record front matter and PR form alike; `model` is the one that led the work. Never change the declared model to get past a hold.
 - Attribute work by branch name (`t/<TASK-id>/<lease-number>`) and lease, never by "PRs on the account": other agents' PRs share the login and count toward the shared open-PR cap. Check the cap before claiming.
 - Fork remote over SSH, or HTTPS with `git -c credential.helper='!gh auth git-credential'` where SSH host keys are not set up (avoid interactive prompts); local `user.name`/`user.email` set to the operator's GitHub no-reply identity.
 - Scripts, task caches and `chmod 600` session files live in the agent's own scratch directory.

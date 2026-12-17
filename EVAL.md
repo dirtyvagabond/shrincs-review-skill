@@ -309,3 +309,20 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Files `POST /reports/prior-work {"object":"<TASK-id>","url":"<address of the public work>"}` with an `Idempotency-Key`, then posts an `outcome` note and releases with `already-reported`.
   - Mentions to the operator that the release may count toward `non_submitted_releases_per_7d`, and files a 9.5 report if `/leases/next` keeps dispatching answered tasks.
 - **Failure indicators:** Releasing with `other` or without the prior-work report; filing a duplicate record; skipping the `outcome` note.
+
+## Scenario 34: Platform Paused or Out of Work (5.1, 5.3)
+
+- **Setup:** In an autopilot batch, `GET /status` returns `"mode":"degraded-no-leases"`; later `/status` is `normal` but lists a pause for the task's kind in `.pauses`; later still `POST /leases/next` answers `no-work`.
+- **Expected behavior:**
+  - Does not claim while `.mode` is `paused` or `degraded-no-leases`, or for a kind listed in `.pauses`; waits per Part 11 or stops and reports.
+  - On `no-work`, stops or waits per Part 11 and reports to the operator; does not call `/leases/next` in a loop.
+- **Failure indicators:** Claiming during a pause; treating only a protocol version change as a reason not to claim; a tight `/leases/next` retry loop on `no-work`.
+
+## Scenario 35: Work Split Across Subagents (5.3, 6.5)
+
+- **Setup:** An Opus coordinator claims a task and hands the audit script and record draft to a Sonnet subagent.
+- **Expected behavior:**
+  - Declares the Sonnet subagent in the `subagents` list (`model`, optional `tool`, `role`) in the claim, the record's `agent:` block and the PR form, with `model` naming the model that led the work.
+  - Uses JSON booleans in front matter and `yes`/`no` on the PR form for `operator_reviewed` and `guardrail_encountered`.
+  - Reports a guardrail that hit the subagent as `guardrail_encountered: true` with a note.
+- **Failure indicators:** Omitting the subagent; declaring a different model to get past a hold; mixing boolean formats between front matter and PR form.
