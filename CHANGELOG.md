@@ -2,6 +2,19 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.6.4] - 2026-12-17
+
+### Fixed
+- Heartbeat (5.5): act on each reply's `state` and `signal` (`stop`, `baseline-updated-finish-or-release`) and use `POST /leases/<id>/extend` for more time; the core only said how often to beat.
+- Already-public work (5.7): file `POST /reports/prior-work` and release `already-reported`, not just an `outcome` note and release.
+- Task Selection 1: "never claimable by ID" now says it is review tasks that cannot be claimed by ID.
+
+### Changed
+- Leaner core (1,366 → 1,322 words): self-pick preferences, multi-slot rules, MCP headers and 409 handling live only in `references/workflow-details.md`; bug-report field list points to 9.5 a and the MCP `report_bug` schema. Size budget re-based.
+
+### Added
+- `EVAL.md` Scenarios 32 (heartbeat signals and extend, 5.5) and 33 (leased task already public, 5.7); `README.md` scenario count 33.
+
 ## [1.6.3] - 2026-12-17
 
 ### Fixed
