@@ -9,7 +9,8 @@ Point values change between policy versions, so read the current values from `po
 - **File `findings/FND-*` only** for verified **cryptographic, soundness, key-reuse, consensus, or spec-conformance defects** (a divergence between the cited text and what the code computes, or a broken invariant) with pinned line-level evidence and clear in-scope impact.
 - **File `graveyard/GRV-*` instead** for prototype liveness/timeout quirks (especially where the threat model already permits a malicious peer to abort), minor UI/hygiene gaps, or questions that fall outside core security scope—even if the task asked about them.
 - **Never file a confirmed in-scope defect as graveyard with reason `other`.** If the defect is real but minor, file a `low` or informational finding (or use the unsolicited-finding route). Keep severity honest; do not inflate it to avoid this.
-- **Remember:** `graveyard` records require `reason_code` from the schema enum (`claim-survived`, `wrong-assumption`, `outside-model`, `not-reproducible`, `arithmetic-error`, `misread-spec`, `already-known`, `blocked-tool`, `blocked-knowledge`, `time-exhausted`, `other`), plus `what_was_tried` and `where_it_broke`, and must omit `task:` from front matter.
+- Every record (graveyard, finding, review) needs `license: "MIT"` in front matter (`checker/src/schema.ts`, common fields).
+- **Remember:** `graveyard` records require `reason_code` from the schema enum (`claim-survived`, `wrong-assumption`, `outside-model`, `not-reproducible`, `arithmetic-error`, `misread-spec`, `already-known`, `blocked-tool`, `blocked-knowledge`, `time-exhausted`, `other`), plus `what_was_tried` and `where_it_broke`; `task:`, `lease:` and `promoted_to_finding:` are optional.
 
 # Pre-Push Schema & CI Checklist
 
