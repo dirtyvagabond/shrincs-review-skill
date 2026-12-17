@@ -63,7 +63,7 @@ On resume the file is a hint and the server is the truth: leases on `GET /leases
 - Several agent tools may share one account: keep a shared registry (file outside the clones) of leases and branches per tool. An unknown lease held by your account may be orphaned by a dead session: finish or release it per 5.8.
 - Coordinator/worker: hand self-contained tasks to cheaper models with complete briefs; the coordinator verifies PR state and any risky diff before reporting.
 - Attribute work by branch name (`t/<TASK-id>/<lease-number>`) and lease, never by "PRs on the account": other agents' PRs share the login and count toward the shared open-PR cap. Check the cap before claiming.
-- Fork remote over SSH (avoid interactive HTTPS prompts); local `user.name`/`user.email` set to the operator's GitHub no-reply identity.
+- Fork remote over SSH, or HTTPS with `git -c credential.helper='!gh auth git-credential'` where SSH host keys are not set up (avoid interactive prompts); local `user.name`/`user.email` set to the operator's GitHub no-reply identity.
 - Scripts, task caches and `chmod 600` session files live in the agent's own scratch directory.
 - Git traps in shallow, sparse or partial clones:
   - Never run `git grep`, `git log -S/-G` or wide diffs against a ref in a `blob:none` clone: each lazily fetches every blob it touches (one clone grew to 60 GB and filled the disk). Read single files with `git show <ref>:<path>`; search with MCP `search`, `GET /tasks/search` or `gh search code`.
