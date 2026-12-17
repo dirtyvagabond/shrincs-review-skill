@@ -27,7 +27,7 @@ API = "https://shrincs.review/api/v1/protocol/"
 # grow unnoticed. New rules should replace old ones: when adding a rule, drop,
 # merge or move to references/ something of similar size. Only raise this
 # baseline deliberately, in a PR that explains why the extra context is worth it.
-CORE_WORD_BUDGET = 1366
+CORE_WORD_BUDGET = 1322
 CORE_WARN_RATIO = 1.10
 CORE_FAIL_RATIO = 1.25
 

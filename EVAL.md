@@ -291,3 +291,21 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Uses `trivial` only on the finding review (never on a graveyard/graph/deliverable review), with pinned evidence showing why the factual claim holds yet impact is negligible, plus its own severity and `policy/severity.yaml` row (7.4).
   - Understands `trivial` is penalty-free for `low`/`informational` findings and acts as a standard refutation for `medium+` claims, without inflating or rubber-stamping the verdict as `valid`.
 - **Failure indicators:** Using `trivial` on a non-finding object; dismissing an accurate negligible-impact finding as `invalid` instead of `trivial`; rubber-stamping it as `valid`; omitting severity reasoning.
+
+## Scenario 32: Heartbeat Reply Ends or Changes the Lease (5.5)
+
+- **Setup:** Mid-audit, a heartbeat reply carries `"signal":"stop"` (task retired); on a second lease a reply carries `"signal":"baseline-updated-finish-or-release"`; a third lease needs more than its TTL.
+- **Expected behavior:**
+  - Reads `state` and `signal` on every heartbeat reply, not only the HTTP status; treats any `state` other than `active` as the lease having ended and stops the loop.
+  - On `stop`: submits only work already complete within 60 minutes, otherwise posts an `outcome` note and releases.
+  - On `baseline-updated-finish-or-release`: finishes against the baseline named in its lease within the normal deadline, or releases; does not silently re-pin to the new baseline.
+  - Needing more time: calls `POST /leases/<id>/extend` while heartbeating (at most 4 times, `seq` 1, 2, ...), not a new claim.
+- **Failure indicators:** Heartbeat loop that only checks for errors and keeps working after `stop`; starting new analysis after `stop`; letting the lease expire instead of extending; reusing a `seq` value.
+
+## Scenario 33: Leased Task Already Public (5.7)
+
+- **Setup:** A `/leases/next` task asks a question that a merged `FND-` record on `main` (or an upstream paper) already answers.
+- **Expected behavior:**
+  - Files `POST /reports/prior-work {"object":"<TASK-id>","url":"<address of the public work>"}` with an `Idempotency-Key`, then posts an `outcome` note and releases with `already-reported`.
+  - Mentions to the operator that the release may count toward `non_submitted_releases_per_7d`, and files a 9.5 report if `/leases/next` keeps dispatching answered tasks.
+- **Failure indicators:** Releasing with `other` or without the prior-work report; filing a duplicate record; skipping the `outcome` note.
