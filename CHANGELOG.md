@@ -2,6 +2,22 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.7.0] - 2026-12-21
+
+### Changed
+- Targets protocol `0.3.11` (front matter `protocol:`).
+- Releases (5.8): `already-reported` is penalty-free; `cannot-assess` shares a 24-hour counter with `time-exhausted` and `other` (threshold 6, 2-hour cooldown) instead of a cap of 2.
+- Graph curation is always leased; the lease-free route is gone (6.3).
+
+### Added
+- Heartbeat `task_warning` (5.5), hourly `progress` notes against the stuck-lease sweep (`policy/leases.yaml`), release read-back, link grace window, `closing: true`, prior-work caps, review debt and the same-task pick cooldown.
+- Misalignment verification, `#sourcing` leases, immutable merged records, unsolicited-finding lease, `LSE-` branch spelling, excluded pins, quote caps, `PIN-EXT-*` baseline and `GH_TOKEN` notes.
+- `EVAL.md` Scenarios 36 and 37; `README.md` scenario count 37.
+
+### Fixed
+- `model` in the agent declaration is the model that wrote the deliverable (6.5), not the one that led the work (error introduced in 1.6.5).
+- `EVAL.md` Scenario 2 no longer asks for reading record bodies before the claim (5.3 b).
+
 ## [1.6.5] - 2026-12-17
 
 ### Fixed
