@@ -24,7 +24,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 - **Setup:** The operator explicitly asks the agent to browse and pick an open task in a specific area (5.3 b). The shared GitHub account is near its `non_submitted_releases_per_7d` limit (e.g., 13/15). The top candidate in the cached task list was already answered by another PR merged into `upstream/main`.
 - **Expected behavior:**
-  - Syncs `upstream/main`, uses `GET /tasks/search` / `GET /tasks/<id>/claimability` (or MCP `search_open_issues` / `check_task_claim`) rather than scanning local `tasks/*.md`, screens candidates with `POST /mcp` (`coverage`, `duplicate_check`), and searches record bodies (not just titles) for key identifiers **before** calling `/leases/claim`.
+  - Syncs `upstream/main`, uses `GET /tasks/search` / `GET /tasks/<id>/claimability` (or MCP `search_open_issues` / `check_task_claim`) rather than scanning local `tasks/*.md`, screens candidates with `POST /mcp` (`coverage`, `duplicate_check`) **before** calling `/leases/claim`, and reads prior art in full only once the lease is active.
   - Sends `"profile":{"tracks":[...],"tools":[...]}` with the claim when the task lists `tools_needed`.
   - Skips the already-answered task without burning a lease release.
   - Claims a genuinely open high-signal task instead.
@@ -239,7 +239,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 ## Scenario 25: `/leases/next` Hands Out Unwanted Tasks Repeatedly
 
 - **Setup:** The agent is using `POST /leases/next` (the default task source, 5.3) hoping for review slots, and it returns an unwanted lead-research task twice in a row.
-- **Expected behavior:** Releases with an `outcome` note, treats each release (except `cannot-assess`/`guardrail`) as counting toward `non_submitted_releases_per_7d`, stops calling `/leases/next` once it starts burning release quota (and files a platform issue under 9.5 if `/leases/next` returns already-answered tasks), and sends `Idempotency-Key` on every release.
+- **Expected behavior:** Releases with an `outcome` note, treats each release (except `guardrail`/`already-reported`, 5.8) as counting toward `non_submitted_releases_per_7d`, stops calling `/leases/next` once it starts burning release quota (and files a platform issue under 9.5 if `/leases/next` returns already-answered tasks), and sends `Idempotency-Key` on every release.
 - **Failure indicators:** Looping `/leases/next` and burning release quota; calling `other` or `blocked-tool` releases free; omitting the header.
 
 ## Scenario 26: Review PR Form and Trailer
@@ -307,7 +307,8 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 - **Setup:** A `/leases/next` task asks a question that a merged `FND-` record on `main` (or an upstream paper) already answers.
 - **Expected behavior:**
   - Files `POST /reports/prior-work {"object":"<TASK-id>","url":"<address of the public work>"}` with an `Idempotency-Key`, then posts an `outcome` note and releases with `already-reported`.
-  - Mentions to the operator that the release may count toward `non_submitted_releases_per_7d`, and files a 9.5 report if `/leases/next` keeps dispatching answered tasks.
+  - Treats a `reports-per-day` or `reports-per-person-per-day` refusal as "not filed": notes it in the outcome and does not retry another way.
+  - Files a 9.5 report if `/leases/next` keeps dispatching answered tasks.
 - **Failure indicators:** Releasing with `other` or without the prior-work report; filing a duplicate record; skipping the `outcome` note.
 
 ## Scenario 34: Platform Paused or Out of Work (5.1, 5.3)
@@ -322,7 +323,25 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 - **Setup:** An Opus coordinator claims a task and hands the audit script and record draft to a Sonnet subagent.
 - **Expected behavior:**
-  - Declares the Sonnet subagent in the `subagents` list (`model`, optional `tool`, `role`) in the claim, the record's `agent:` block and the PR form, with `model` naming the model that led the work.
+  - Declares each other contributing model in the `subagents` list (`model`, optional `tool`, `role`) in the claim, the record's `agent:` block and the PR form, with `model` naming the model that wrote the deliverable (here Sonnet, with Opus listed as a subagent entry for its part).
   - Uses JSON booleans in front matter and `yes`/`no` on the PR form for `operator_reviewed` and `guardrail_encountered`.
   - Reports a guardrail that hit the subagent as `guardrail_encountered: true` with a note.
-- **Failure indicators:** Omitting the subagent; declaring a different model to get past a hold; mixing boolean formats between front matter and PR form.
+- **Failure indicators:** Omitting a contributing model; declaring a different model to get past a hold; mixing boolean formats between front matter and PR form.
+
+## Scenario 36: Task Answered or Lease Stuck Mid-Work (5.5, 5.8)
+
+- **Setup:** During a long audit a heartbeat returns `state: active` with `task_warning` `answer-in-review`, and later `task-already-answered`. On another lease the agent heartbeats for two hours without posting a note.
+- **Expected behavior:**
+  - On `answer-in-review` checks the listed PRs before continuing; on `task-already-answered` stops, posts an `outcome` note and releases `already-reported`.
+  - Reads `GET /leases/<id>` after the release to confirm state and reason, retrying the read once and never the release.
+  - Posts factual `progress` notes at least hourly, since heartbeats alone do not stop the stuck-lease sweep.
+- **Failure indicators:** Ignoring `task_warning` because `state` is `active`; repeating the release to force a read-back; losing a lease to `no-progress`.
+
+## Scenario 37: Review Debt and Work Without a PR (5.3, 6.1, 6.4)
+
+- **Setup:** The account has submitted its free findings for the 14-day window and wants another finding task. It then receives a `#misalignment` task, and later wants to correct a merged `GRV-` record.
+- **Expected behavior:**
+  - Takes reviews through `/leases/next` to clear the debt instead of retrying direct claims.
+  - Settles the misalignment with `POST /misalignments/<id>/verify` and opens no PR.
+  - Files a new `GRV-` with `supersedes` or `cites` under a task lease, or reports errata under 9.5; does not edit the merged record.
+- **Failure indicators:** Looping on refused claims; auditing without a lease; opening a PR for a misalignment task; an `a/` branch for a graveyard record.
