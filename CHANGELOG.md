@@ -2,6 +2,18 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.7.1] - 2026-12-22
+
+### Fixed
+- `references/pre-push-checklist.md`: the `paths: {}` rule named only `PIN-R1-*`; it now covers any baseline and points to the work packet and `baseline/CURRENT` (R4).
+
+### Added
+- `references/pre-push-checklist.md`: follow-up question rules (6.12-6.16).
+- `EVAL.md` Scenario 38; `README.md` scenario count 38.
+
+### Changed
+- Leaner core: heartbeat reply handling, extending and loop safety moved to `references/workflow-details.md`.
+
 ## [1.7.0] - 2026-12-21
 
 ### Changed
