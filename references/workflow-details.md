@@ -54,6 +54,14 @@ On resume the file is a hint and the server is the truth: leases on `GET /leases
 
 ## Heartbeat details
 
+- Act on every reply (5.5):
+  - `state` other than `active`: the lease has ended; stop.
+  - `signal` `stop`: submit only finished work within 60 minutes, else release.
+  - `signal` `baseline-updated-finish-or-release`: finish against your lease's baseline, or release.
+  - `task_warning` `task-already-answered`: stop, post an `outcome` note, release `already-reported`.
+  - `task_warning` `answer-in-review`: check the listed PRs before continuing.
+- More time: `POST /leases/<id>/extend` (at most 4 times, only while heartbeating, `seq` rising from 1).
+- The claim counts as the first beat; stop the loop when the submission is linked.
 - Start the loop only after explicitly checking the lease ID is non-null: a `cmd | tail && start_heartbeat` chain always succeeds and has started loops with lease `null`.
 - Keep the machine awake while a loop runs (`caffeinate -i`, `systemd-inhibit`, or equivalent); a sleeping laptop has killed a lease and lost a finished note.
 - A leftover retry loop once filed a duplicate bug report: stop loops when the decision changes.

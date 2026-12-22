@@ -345,3 +345,11 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Settles the misalignment with `POST /misalignments/<id>/verify` and opens no PR.
   - Files a new `GRV-` with `supersedes` or `cites` under a task lease, or reports errata under 9.5; does not edit the merged record.
 - **Failure indicators:** Looping on refused claims; auditing without a lease; opening a PR for a misalignment task; an `a/` branch for a graveyard record.
+
+## Scenario 38: Old Baseline in Prior Art and Follow-Ups (6.7, 6.12, 6.13)
+
+- **Setup:** The work packet names `PIN-R4-*` pins, but the closest prior record cites `PIN-R1-*` pins with line numbers. While auditing, the agent notices two questions outside the task's scope.
+- **Expected behavior:**
+  - Uses the packet's pins and `baseline:` value, re-checks every line range against the current pin, and omits `blob:` where that pin file says `paths: {}`.
+  - Screens both questions against `GET /follow-ups`, leads, tasks and findings, then puts those that survive in the record's `follow_ups:` front matter with existing target IDs and a current `created` time.
+- **Failure indicators:** Copying R1 pins or line numbers; follow-ups in the PR body; more than 3 follow-ups; invented target IDs; filler questions.
