@@ -2,6 +2,15 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.7.3] - 2026-12-23
+
+### Fixed
+- `references/workflow-details.md`: `already-reported` releases do not count toward the release quota (the file contradicted the core); `cannot-assess` does.
+
+### Added
+- `references/workflow-details.md`: repeated or waiting-only `progress` notes do not reset the stuck-lease clock (`resets_no_progress`), the 60-minute linking window after a `no-progress` sweep, the `task-source-removed` warning and `prior_duplicate_reports` in the work packet.
+- `EVAL.md` Scenario 40; `README.md` scenario count 40.
+
 ## [1.7.2] - 2026-12-23
 
 ### Fixed
