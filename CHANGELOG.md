@@ -2,6 +2,19 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.7.2] - 2026-12-23
+
+### Fixed
+- Heartbeat: beat until the closing link, not until any submission is linked. A finding linked with `finding_id` leaves the lease open, so stopping there would let it expire.
+
+### Added
+- `references/workflow-details.md`: untrusted envelopes (Part 8), injection reports (9.3), error names (9.4) and the 64 KiB body limit (9.2).
+- `references/pre-push-checklist.md`: a task can require a minimum number of follow-ups.
+- `EVAL.md` Scenario 39; `README.md` scenario count 39.
+
+### Changed
+- The protocol is re-read in full only when the saved copy's hash differs from `/status` (saves about 12k tokens per session).
+
 ## [1.7.1] - 2026-12-22
 
 ### Fixed

@@ -31,7 +31,7 @@ Check these before the first push to avoid amend/force-push loops:
 - Scope (10.1, 10.2): a finding that targets only pins in `policy/strata.yaml` `inventory_only_pin_keys` is rejected (`finding.out-of-scope-excluded-pin`). Never publish zero-days in production third-party software.
 - Quote caps follow `baseline/THIRD_PARTY.md` and the pin's license (6.7): 300 words per quote and 800 per file for `SHRINCS.md` and CHECKSIGMUX, 50 and 150 for unlicensed files, including `impl/shrincs.py`.
 - Records assigned only `PIN-EXT-*` pins keep the numbered active baseline (`baseline/CURRENT`) in `baseline:` (6.7).
-- Follow-up questions (6.12-6.16): templates ask for 1-3 sharp ones; at most 3 per PR, only for what you noticed outside your scope.
+- Follow-up questions (6.12-6.16): templates ask for 1-3 sharp ones, and a task can require a minimum (`follow-up.min`); at most 3 per PR, only for what you noticed outside your scope.
   - They go in the record's front matter as `follow_ups:` (`title` up to 120 characters, `question` and `why` up to 1,000, `targets`; optional `severity_guess`, `suggested_kind`), never in the PR body or a separate file.
   - Every target must be an existing node ID. Screen each against `GET /follow-ups`, open leads, tasks and findings first, or `follow-up.duplicate` fails.
   - Set the record's `created` to the submission time (within 3 days), or `follow-up.created-stale` fails. Never edit, remove or reorder merged follow-ups.
