@@ -1,6 +1,6 @@
 ---
 name: shrincs-review
-version: 1.7.2
+version: 1.7.3
 protocol: 0.3.11
 description: Claim, audit, review and submit shrincs.review tasks, findings and graph nodes per protocol.txt (autopilot, LFG sprints). Use for any shrincs.review lease or PR.
 ---
