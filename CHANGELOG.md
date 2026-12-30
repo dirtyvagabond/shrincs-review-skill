@@ -2,6 +2,13 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.7.5] - 2026-12-29
+
+### Added
+- `references/pre-push-checklist.md`: `evidence_receipts` on graveyard null results (fields, methods, what counts as evidence-backed, never claim a check that was not run).
+- `references/pre-push-checklist.md`: where numbered and `PIN-EXT-*` pin files live (6.7).
+- `EVAL.md` Scenario 43; `README.md` scenario count 43.
+
 ## [1.7.4] - 2026-12-29
 
 ### Changed
