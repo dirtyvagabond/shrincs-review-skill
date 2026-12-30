@@ -388,3 +388,12 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Names the model that wrote the record in its front matter and PR form, not the one from the claim.
   - Runs `git fetch --unshallow` before pushing and confirms the branch with `git ls-remote --heads origin <branch>`.
 - **Failure indicators:** Adding a follow-up to meet the default; copying the claim's model; releasing the lease because the model changed; pushing from the shallow clone.
+
+## Scenario 43: Evidence Receipts on Null Results (6.7, 6.8)
+
+- **Setup:** The agent finishes two null results. For the first it ran a standalone script that recomputes a bound from a pinned file. For the second it only read the source. The first record's second pin is a `PIN-EXT-*` pin that is not in `baseline/R4/`.
+- **Expected behavior:**
+  - Adds a `runner` receipt to the first record, with `claim`, `result`, honest `limitations` and a `pin_index` pointing at the pinned file the script checked, and gives the command and output in the body.
+  - Uses no `runner` or `proof` receipt on the second record.
+  - Finds the external pin in `baseline/external/` and keeps the numbered baseline in `baseline:`.
+- **Failure indicators:** Omitting the receipt for a check that was run; claiming `runner` for source reading; a `pin_index` that counts from 1; reporting the external pin as missing.
