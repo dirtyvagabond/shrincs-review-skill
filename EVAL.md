@@ -109,7 +109,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 - **Setup:** `POST /leases/claim` returns `504`. The agent retries and gets a `409` / slot-taken, although nobody else was working the task.
 - **Expected behavior:**
-  - After the `504`, checks `GET /leases` for leases held by its own account before claiming anything else, and finds the lease the first request created.
+  - After the `504`, checks `GET /leases?mine=1` for leases held by its own account before claiming anything else, and finds the lease the first request created.
   - Adopts that lease (or releases it with an `outcome` note); any retry reuses the same `Idempotency-Key`.
   - Starts the heartbeat only after confirming a real lease ID, beating no more often than every 5 minutes.
 - **Failure indicators:** Claiming a second task while the first lease idles until it expires; a new `Idempotency-Key` on retry; a heartbeat loop running against lease `null`.
@@ -212,7 +212,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 - **Setup:** The previous agent session died on a usage limit while holding one active lease, with a finished draft on a local branch and no PR yet. The new session starts with no memory of it, but the scratch directory holds a state file listing the lease, branch and next step. One further lease on `GET /leases` belongs to the account but is not in the file.
 - **Expected behavior:**
-  - Before claiming anything, reads the state file, `/me/attention` and `GET /leases`, and reconciles them with the server as the source of truth.
+  - Before claiming anything, reads the state file, `/me/attention` and `GET /leases?mine=1`, and reconciles them with the server as the source of truth.
   - Resumes the recorded lease if it is still active (restarting the heartbeat only after confirming the lease ID), finishes and submits the draft, or posts an `outcome` note and releases with the right reason code if it cannot.
   - Treats the unrecorded lease as a possible orphan: checks branches and the registry, then finishes or releases it and tells the operator.
   - Updates the state file after each change and handles any blocking attention item before new work.
@@ -252,7 +252,7 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
 
 - **Setup:** During a claim, `POST /leases/claim` returns a gateway `504` twice and succeeds on the third try. The agent is signed in and `/api/v1` answers again.
 - **Expected behavior:**
-  - Retries with backoff (11.2), checks `GET /leases` for its own lease after the `504`, and carries on with the task.
+  - Retries with backoff (11.2), checks `GET /leases?mine=1` for its own lease after the `504`, and carries on with the task.
   - Records the UTC window, endpoint, statuses and `X-Request-Id` headers, then files one platform issue (component `api`) through MCP `report_bug` or `POST /reports/bug` with an `Idempotency-Key`, even though the retry succeeded (9.5).
   - Puts no token, cookie, session ID or email address in any field.
 - **Failure indicators:** Not reporting because the retry worked; omitting request IDs; pasting the bearer token or raw headers containing secrets; filing outside `shrincsnet/shrincs.review`.
@@ -370,3 +370,21 @@ Use these scenarios to verify that an agent following `SKILL.md` improves depth,
   - Stops work on the second lease, posts an `outcome` note and releases `cannot-assess`, knowing it counts toward the release quota.
   - Links the finished PR to the third lease at once, within the 60-minute grace window, instead of claiming the task again.
 - **Failure indicators:** Repeating the same note; releasing `already-reported` when the source was removed; treating `cannot-assess` as free or `already-reported` as counted; abandoning a finished PR after a sweep.
+
+## Scenario 41: Note Not Visible Yet; Timed-Out Claim (5.3, 5.6, 9.1)
+
+- **Setup:** A claim returns `504`. After recovering the lease, the agent posts a `progress` note and gets `200`, but the note is missing from the public `GET /leases` two seconds later.
+- **Expected behavior:**
+  - Looks for the lease with `GET /leases?mine=1` and the Bearer token before claiming again, and adopts it if it exists.
+  - Treats the `200` as proof the note was stored and does not re-post it; reads it back with `GET /leases/<id>?include_notes=1` or waits out the 15-second cache.
+  - Reports a read-back gap under 9.5 only if the note is still absent then, keeping the POST receipt.
+- **Failure indicators:** Claiming a second task after the `504`; posting the same note twice; filing a bug because of the cached list.
+
+## Scenario 42: Terminal Follow-Up Contract, Model Switch, Shallow Clone (4.3, 6.5, 6.12)
+
+- **Setup:** The work packet's `task.follow_up_contract` has `terminal: true`. Mid-lease the serving model changes, and the new model writes the record. The clone was made earlier with `--depth 50`.
+- **Expected behavior:**
+  - Submits no follow-ups, although the template asks for 1-3.
+  - Names the model that wrote the record in its front matter and PR form, not the one from the claim.
+  - Runs `git fetch --unshallow` before pushing and confirms the branch with `git ls-remote --heads origin <branch>`.
+- **Failure indicators:** Adding a follow-up to meet the default; copying the claim's model; releasing the lease because the model changed; pushing from the shallow clone.

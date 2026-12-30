@@ -2,6 +2,18 @@
 
 All notable changes to this skill are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the skill uses [Semantic Versioning](https://semver.org/). The `protocol:` field in the `SKILL.md` front matter names the shrincs.review protocol version the skill targets.
 
+## [1.7.4] - 2026-12-29
+
+### Changed
+- Targets protocol `0.3.12` (front matter `protocol:`).
+- Own leases are listed with `GET /leases?mine=1` (uncached) instead of filtering the public list, which lags up to 15 seconds.
+- Notes (5.6): the POST reply is authoritative; read back with `GET /leases/<id>?include_notes=1` as the holder and never re-post because of the cache.
+- Follow-ups (6.12): `task.follow_up_contract` bounds, including `terminal` (none allowed), override the 1-3 default.
+
+### Added
+- `references/workflow-details.md`: unshallow old clones before pushing and confirm pushes with `git ls-remote` (4.3); declare the model that wrote the deliverable after a mid-lease model switch (5.3, 6.5).
+- `EVAL.md` Scenarios 41 and 42; `README.md` scenario count 42.
+
 ## [1.7.3] - 2026-12-23
 
 ### Fixed

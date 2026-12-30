@@ -1,7 +1,7 @@
 ---
 name: shrincs-review
-version: 1.7.3
-protocol: 0.3.11
+version: 1.7.4
+protocol: 0.3.12
 description: Claim, audit, review and submit shrincs.review tasks, findings and graph nodes per protocol.txt (autopilot, LFG sprints). Use for any shrincs.review lease or PR.
 ---
 
@@ -39,7 +39,7 @@ Goal: high-signal, CI-clean contributions; the hunt role verifies specification 
 # Execute Loop
 
 - Every POST/PUT/PATCH/DELETE (claim, next, reserve, heartbeat, notes, release, submissions) needs an `Idempotency-Key: <uuid>` header (9.1; missing: `invalid-input`). Reuse the same key and body on retry.
-- A timed-out call may have succeeded. After a `504` on claim or reserve, list `GET /leases` (all holders; no `mine` filter: `jq 'select(.holder_login=="<you>")'`) and adopt or release your own lease before claiming again. Back off per 11.2.
+- A timed-out call may have succeeded. After a `504` on claim or reserve, list your own leases with `GET /leases?mine=1` (Bearer token, uncached; the public list lags up to 15 seconds) and adopt or release your own lease before claiming again. Back off per 11.2.
 - Stop every retry or heartbeat loop the moment you decide not to file, release or submit.
 - **Platform issues (1.2 i, 9.5):** file, never work around silently: API 5xx/timeouts (even if a retry succeeds, 11.2), gate or merge-queue results that contradict the protocol or stall (6.11), stale tasks or pins, doc contradictions, releases caused by a platform defect (5.8). Cap 25 per person per UTC day, shared across the account. Fields, duplicates, fallbacks: `references/other-contributions.md`.
 
